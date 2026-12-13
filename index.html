@@ -474,10 +474,16 @@
     } catch (e) {
       setJoinLoading(false);
       const n = e && e.name;
-      if (n === 'NotAllowedError' || n === 'SecurityError')
-        return showJoinError(IS_MOBILE
-          ? 'O microfone foi bloqueado. Se apareceu <b>“Este site não pode solicitar permissão”</b>, feche tudo que flutua sobre a tela (bolhas de conversa do Messenger/WhatsApp, filtro de luz azul, gravador de tela, botões flutuantes) e tente de novo.<br><br>Ou libere manualmente: toque no <b>cadeado</b> ao lado do endereço → <b>Permissões</b> → <b>Microfone</b> → <b>Permitir</b>, e recarregue a página.'
-          : 'O acesso ao microfone foi <b>negado</b>. Clique no cadeado ao lado do endereço, permita o <b>Microfone</b> e tente de novo.');
+      if (n === 'NotAllowedError' || n === 'SecurityError') {
+        let perm = null;
+        try { perm = (await navigator.permissions.query({ name: 'microphone' })).state; } catch {}
+        const code = '<br><br><small style="opacity:.6">Código: ' + n + ' / ' + (perm || '?') + '</small>';
+        if (!IS_MOBILE)
+          return showJoinError('O acesso ao microfone foi <b>negado</b>. Clique no ícone à esquerda do endereço, permita o <b>Microfone</b> e tente de novo.' + code);
+        if (perm === 'denied')
+          return showJoinError('Este site está com o microfone <b>bloqueado</b> no Chrome.<br><br>1. Toque no ícone <b>à esquerda do endereço</b> (ao lado de “richardbryanlr…”).<br>2. Toque em <b>Permissões</b> (ou Configurações do site) → <b>Microfone</b> → <b>Permitir</b>.<br>3. Recarregue a página e entre de novo.' + code);
+        return showJoinError('O <b>Android</b> está bloqueando o microfone do Chrome.<br><br>1. Abra <b>Configurações do celular → Apps → Chrome → Permissões → Microfone</b> e escolha <b>Permitir durante o uso do app</b>.<br>2. Puxe a barra de cima e confira se o botão <b>Acesso ao microfone</b> está ligado.<br>3. Feche bolhas de conversa e apps flutuantes, volte aqui e tente de novo.' + code);
+      }
       if (n === 'NotFoundError')
         return showJoinError('Nenhum microfone foi encontrado neste aparelho.');
       if (n === 'NotReadableError')
