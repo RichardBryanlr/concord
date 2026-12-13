@@ -189,6 +189,9 @@
   .scrim { position: fixed; inset: 0; z-index: 19; background: rgba(0,0,0,.35); }
 
   /* Toasts */
+  .unlock { position: fixed; z-index: 40; top: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; color: #fff; white-space: nowrap;
+    background: linear-gradient(135deg, var(--rose), var(--violet)); box-shadow: 0 12px 30px rgba(255,111,145,.4); animation: pulse 1.6s ease-in-out infinite; }
   #toasts { position: fixed; z-index: 30; top: 14px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; width: max-content; max-width: calc(100% - 24px); }
   .toast { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 14px; font-size: 13.5px;
     background: rgba(45,35,56,.96); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.4); animation: toastIn .2s ease-out; }
@@ -368,6 +371,7 @@
 </div>
 
 <div id="toasts"></div>
+<button id="unlockBtn" class="unlock hidden" onclick="this.classList.add('hidden')"><svg class="i"><use href="#i-volume-x"/></svg>Som pausado pelo navegador. Toque para ativar</button>
 
 <!-- Elemento de apoio para a voz (o som sai pelo Web Audio, que permite volume separado inclusive no iPhone) -->
 <audio id="voiceAudio" autoplay playsinline muted></audio>
@@ -406,6 +410,7 @@
   let screenStream = null, screenOutCall = null, screenInCall = null;
   let voiceCall = null, dataConn = null;
   let retryTimer = null, connectedAt = null, wakeLock = null, connectedOnce = false;
+  let dataConnAt = 0, voiceAt = 0, voiceBadSince = null;
 
   // Áudio (Web Audio): volume independente para voz e transmissão, até 200%
   let ctx = null, voiceGain, screenGain, remoteAnalyser, localAnalyser, voiceSrc = null, screenSrc = null;
@@ -493,6 +498,7 @@
     ctx.resume().catch(() => {});
     localAnalyser = ctx.createAnalyser(); localAnalyser.fftSize = 512;
     ctx.createMediaStreamSource(micStream).connect(localAnalyser);
+    watchMic();
 
     roomKey = await hash(code);
     enterCallUI();
@@ -537,7 +543,12 @@
         else setStatus('Sala cheia', 'err');
         return;
       }
-      if (err.type === 'peer-unavailable') { dataConn = null; voiceCall = null; setWaiting(); return; }
+      if (err.type === 'peer-unavailable') {
+        if (dataConn && !dataConn.open) { const c = dataConn; dataConn = null; try { c.close(); } catch {} }
+        if (voiceCall && !voiceCall.open) { const c = voiceCall; voiceCall = null; try { c.close(); } catch {} }
+        if (!dataConn) setWaiting();
+        return;
+      }
       console.warn('Erro PeerJS:', err.type, err);
       if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) setStatus('Reconectando…', 'waiting');
     });
@@ -566,11 +577,13 @@
   function connectToPartner() {
     if (!peer || peer.destroyed || peer.disconnected) return;
     if (!dataConn) setupData(peer.connect(otherId, { reliable: true }));
+    if (voiceCall && !voiceCall.open && Date.now() - voiceAt > 12000) { const old = voiceCall; voiceCall = null; try { old.close(); } catch {} }
     if (!voiceCall) setupVoice(peer.call(otherId, micStream, { metadata: { kind: 'voice' } }));
   }
 
   function setupData(conn) {
     dataConn = conn;
+    dataConnAt = Date.now();
     conn.on('open', () => {
       if (dataConn !== conn) return;
       send({ type: 'hello', name: myName, mic: micOn });
@@ -587,6 +600,8 @@
 
   function setupVoice(call) {
     voiceCall = call;
+    voiceAt = Date.now();
+    voiceBadSince = null;
     call.on('stream', (stream) => { if (voiceCall === call) setVoiceStream(stream); });
     call.on('close', () => { if (voiceCall === call) { voiceCall = null; setVoiceStream(null); } });
     call.on('error', () => { if (voiceCall === call) voiceCall = null; });
@@ -663,6 +678,45 @@
     $('timer').classList.toggle('hidden', kind !== 'ok');
   }
 
+  // ---------------- Vigia da conexão ----------------
+  // Reconecta sozinho se a internet oscilar ou se o áudio cair.
+  setInterval(() => {
+    if (!peer || peer.destroyed || peer.disconnected || !peer.open) return;
+    const now = Date.now();
+    if (dataConn && !dataConn.open && now - dataConnAt > 12000) { const c = dataConn; dataConn = null; try { c.close(); } catch {} }
+    if (!dataConn) { connectToPartner(); return; }
+    if (!dataConn.open || slot !== 'a') return; // só o lugar "a" refaz a voz, para não duplicar
+    const pc = voiceCall && voiceCall.peerConnection;
+    const st = pc ? pc.iceConnectionState : '';
+    if (st === 'disconnected') voiceBadSince = voiceBadSince || now; else voiceBadSince = null;
+    const stuck = voiceCall && !voiceCall.open && now - voiceAt > 12000;
+    const bad = !voiceCall || st === 'failed' || st === 'closed' || stuck || (voiceBadSince && now - voiceBadSince > 5000);
+    if (bad) restartVoice();
+  }, 4000);
+
+  function restartVoice() {
+    if (voiceCall) { const old = voiceCall; voiceCall = null; try { old.close(); } catch {} }
+    toast('Reconectando o áudio…', 'info');
+    setupVoice(peer.call(otherId, micStream, { metadata: { kind: 'voice' } }));
+  }
+
+  // Se o microfone cair (fone desconectado, troca de aparelho), pega de novo e troca na chamada
+  function watchMic() { micStream.getAudioTracks().forEach(t => t.addEventListener('ended', reacquireMic)); }
+  async function reacquireMic() {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+      micStream = s;
+      s.getAudioTracks().forEach(t => t.enabled = micOn);
+      watchMic();
+      localAnalyser = ctx.createAnalyser(); localAnalyser.fftSize = 512;
+      ctx.createMediaStreamSource(s).connect(localAnalyser);
+      const pc = voiceCall && voiceCall.peerConnection;
+      const sender = pc && pc.getSenders().find(x => !x.track || x.track.kind === 'audio');
+      if (sender) await sender.replaceTrack(s.getAudioTracks()[0]);
+      toast('Microfone reconectado', 'mic');
+    } catch { toast('Seu microfone foi desconectado', 'alert', 'warn', 6000); }
+  }
+
   setInterval(() => {
     if (!connectedAt) return;
     const s = Math.floor((Date.now() - connectedAt) / 1000);
@@ -680,7 +734,13 @@
       remoteAnalyser = ctx.createAnalyser(); remoteAnalyser.fftSize = 512;
     }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    ctx.onstatechange = updateUnlock;
   }
+  function updateUnlock() {
+    const inCall = !$('call').classList.contains('hidden');
+    $('unlockBtn').classList.toggle('hidden', !inCall || !ctx || ctx.state === 'running');
+  }
+  setInterval(() => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); updateUnlock(); }, 1500);
   // Celulares às vezes suspendem o áudio; retoma no próximo toque ou ao voltar para o app
   ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => ctx && ctx.state !== 'running' && ctx.resume().catch(() => {}), { passive: true }));
   document.addEventListener('visibilitychange', () => {
@@ -750,12 +810,15 @@
     try {
       screenStream = await navigator.mediaDevices.getDisplayMedia({
         video: { frameRate: { ideal: 30, max: 60 } },
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        audio: {
+          echoCancellation: false, noiseSuppression: false, autoGainControl: false,
+          // Remove do áudio capturado o som que sai desta página (a voz dela)
+          restrictOwnAudio: true,
+          suppressLocalAudioPlayback: false,
+        },
         systemAudio: 'include',
         selfBrowserSurface: 'exclude',
         surfaceSwitching: 'include',
-        restrictOwnAudio: true,
-        suppressLocalAudioPlayback: false,
       });
     } catch { screenStream = null; return; }
 
@@ -766,8 +829,13 @@
     $('shareBtn').classList.add('on');
     useIcon($('shareBtn'), 'monitor-x');
     $('shareBtn').querySelector('.lbl').textContent = 'Parar';
-    if (!screenStream.getAudioTracks().length)
+    const at = screenStream.getAudioTracks()[0];
+    const surface = vt && vt.getSettings ? vt.getSettings().displaySurface : '';
+    const filtered = at && at.getSettings ? at.getSettings().restrictOwnAudio === true : false;
+    if (!at)
       toast('Transmitindo sem áudio. Para ela ouvir o som, pare e marque “Compartilhar áudio”.', 'alert', 'warn', 7000);
+    else if (surface !== 'browser' && !filtered)
+      toast('Seu navegador não conseguiu tirar a voz de ' + (partnerName || 'parceiro(a)') + ' do áudio da tela, então ela pode se ouvir. Para evitar, compartilhe uma ABA com “Compartilhar áudio da guia” ou atualize o Chrome.', 'alert', 'warn', 12000);
     else toast('Transmitindo tela com áudio', 'check');
     startScreenCall();
   }
