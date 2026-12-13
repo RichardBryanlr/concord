@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120e17">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Nossa Chamada</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ff6f91'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg: #120e17;
+    --bg2: #1a1421;
+    --surface: #221a2b;
+    --surface2: #2d2338;
+    --line: rgba(255,255,255,.08);
+    --text: #f5f0f9;
+    --muted: #a597b4;
+    --rose: #ff6f91;
+    --violet: #b07cff;
+    --green: #4fd69c;
+    --amber: #ffb35c;
+    --red: #ff4d6d;
+    --radius: 18px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  body { overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+  .hidden { display: none !important; }
+  .i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .i.fill { fill: currentColor; stroke: none; }
+
+  /* ================= ENTRADA ================= */
+  #join { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; overflow-y: auto;
+    background:
+      radial-gradient(600px 400px at 15% 10%, rgba(255,111,145,.16), transparent 60%),
+      radial-gradient(700px 500px at 90% 90%, rgba(176,124,255,.14), transparent 60%),
+      var(--bg); }
+  .card { width: min(420px, 100%); background: rgba(34,26,43,.82); backdrop-filter: blur(16px);
+    border: 1px solid var(--line); border-radius: 26px; padding: 32px 28px; box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .logo { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--rose), var(--violet)); box-shadow: 0 8px 24px rgba(255,111,145,.35); }
+  .logo .i { width: 22px; height: 22px; color: #fff; }
+  .brand h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .sub { margin: 10px 0 24px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 7px; }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap > .i { position: absolute; left: 14px; color: var(--muted); width: 18px; height: 18px; pointer-events: none; }
+  .input-wrap input { width: 100%; height: 50px; padding: 0 46px 0 44px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--bg2); color: var(--text); font: inherit; font-size: 16px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  .input-wrap input:focus { border-color: var(--violet); box-shadow: 0 0 0 4px rgba(176,124,255,.15); }
+  .eye { position: absolute; right: 6px; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
+  .eye:hover { background: var(--surface2); color: var(--text); }
+  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .who-opt { height: 56px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg2); display: flex; align-items: center;
+    gap: 10px; padding: 0 12px; font-weight: 600; font-size: 15px; transition: border-color .15s, background .15s, box-shadow .15s; }
+  .who-opt:hover { background: var(--surface2); }
+  .who-opt.sel { border-color: var(--violet); background: rgba(176,124,255,.12); box-shadow: 0 0 0 4px rgba(176,124,255,.15); }
+  .who-av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #fff; flex: none; }
+  .who-av.me { background: linear-gradient(135deg, #7b5cff, #b07cff); }
+  .who-av.them { background: linear-gradient(135deg, #ff6f91, #ff9a6b); }
+  .primary { width: 100%; height: 52px; margin-top: 8px; border-radius: 14px; font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; gap: 10px; color: #fff;
+    background: linear-gradient(135deg, var(--rose), var(--violet)); box-shadow: 0 10px 28px rgba(255,111,145,.3);
+    transition: transform .12s, filter .15s; }
+  .primary:hover { filter: brightness(1.08); }
+  .primary:active { transform: scale(.98); }
+  .primary:disabled { opacity: .6; cursor: default; }
+  .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; margin-top: 14px; }
+  .notice .i { width: 18px; height: 18px; margin-top: 1px; }
+  .notice.err { background: rgba(255,77,109,.12); color: #ffc2cf; border: 1px solid rgba(255,77,109,.25); }
+  .notice.info { background: rgba(176,124,255,.10); color: #d9c6ff; border: 1px solid rgba(176,124,255,.2); }
+  .tips { margin-top: 18px; display: grid; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .tips div { display: flex; gap: 8px; align-items: center; }
+  .tips .i { width: 16px; height: 16px; color: var(--violet); }
+
+  /* ================= CHAMADA ================= */
+  #call { position: fixed; inset: 0; display: grid; grid-template-rows: auto 1fr auto; background: var(--bg); }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+  .topbar .brand h1 { font-size: 16px; }
+  .topbar .logo { width: 34px; height: 34px; border-radius: 11px; }
+  .topbar .logo .i { width: 17px; height: 17px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+  .pill.waiting .dot { animation: pulse 1.4s ease-in-out infinite; }
+  .pill.ok .dot { background: var(--green); box-shadow: 0 0 0 4px rgba(79,214,156,.18); }
+  .pill.err .dot { background: var(--red); }
+  .pill .timer { color: var(--muted); font-variant-numeric: tabular-nums; }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  #stage { position: relative; margin: 0 14px; border-radius: 24px; overflow: hidden;
+    background: radial-gradient(800px 500px at 50% 0%, rgba(176,124,255,.08), transparent 70%), var(--bg2);
+    border: 1px solid var(--line); min-height: 0; }
+
+  /* Pessoas */
+  #tiles { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(24px, 8vw, 90px); padding: 24px; flex-wrap: wrap; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .avatar { position: relative; width: clamp(96px, 22vw, 148px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    font-size: clamp(36px, 8vw, 56px); font-weight: 700; color: #fff; transition: box-shadow .12s; }
+  .avatar.me { background: linear-gradient(135deg, #7b5cff, #b07cff); }
+  .avatar.them { background: linear-gradient(135deg, #ff6f91, #ff9a6b); }
+  .avatar.empty { background: transparent; border: 2px dashed rgba(255,255,255,.18); color: var(--muted); animation: pulse 2s ease-in-out infinite; }
+  .avatar.empty .i { width: 40%; height: 40%; }
+  .avatar.speaking { box-shadow: 0 0 0 4px var(--bg2), 0 0 0 7px var(--green); }
+  .badge { position: absolute; right: 4%; bottom: 4%; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--red); color: #fff; border: 3px solid var(--bg2); }
+  .badge .i { width: 16px; height: 16px; }
+  .tile-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .tile-sub { font-size: 12.5px; color: var(--muted); margin-top: -8px; }
+
+  /* Tela recebida */
+  #screenWrap { position: absolute; inset: 0; background: #000; }
+  #screenVideo { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+  .overlay-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+  .overlay-top > * { pointer-events: auto; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px;
+    background: rgba(18,14,23,.72); backdrop-filter: blur(10px); font-size: 13px; font-weight: 500; }
+  .chip .i { width: 16px; height: 16px; }
+  .chip.live .i { color: var(--rose); }
+  .glass-btn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(18,14,23,.72); backdrop-filter: blur(10px); }
+  .glass-btn:hover { background: rgba(45,35,56,.9); }
+  .mini-people { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
+  .mini { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 0 4px; border-radius: 999px; background: rgba(18,14,23,.72); backdrop-filter: blur(10px); font-size: 13px; }
+  .mini .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; transition: box-shadow .12s; }
+  .mini .av.speaking { box-shadow: 0 0 0 2px var(--green); }
+  .mini .i { width: 14px; height: 14px; color: var(--red); }
+
+  /* Minha prévia */
+  #myShare { position: absolute; right: 12px; bottom: 12px; width: min(260px, 42%); border-radius: 16px; overflow: hidden;
+    background: #000; border: 1px solid var(--line); box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+  #myShare video { width: 100%; display: block; aspect-ratio: 16/9; object-fit: contain; background: #000; }
+  #myShare .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 12px; font-size: 12px; background: var(--surface); }
+  #myShare .bar span { display: flex; align-items: center; gap: 6px; }
+  #myShare .bar .i { width: 14px; height: 14px; color: var(--rose); }
+  .stop-mini { height: 28px; padding: 0 10px; border-radius: 8px; background: var(--red); color: #fff; font-weight: 600; font-size: 12px; }
+
+  /* Controles */
+  .controls { display: flex; justify-content: center; align-items: flex-start; gap: clamp(10px, 3vw, 18px); padding: 16px 12px calc(16px + var(--safe-b)); }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); font-weight: 500; min-width: 64px; }
+  .ctl .round { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--surface2); color: var(--text);
+    transition: background .15s, transform .12s; }
+  .ctl .round .i { width: 22px; height: 22px; }
+  .ctl:hover .round { background: #3a2e48; }
+  .ctl:active .round { transform: scale(.94); }
+  .ctl.off .round { background: var(--red); color: #fff; }
+  .ctl.on .round { background: var(--violet); color: #fff; }
+  .ctl.leave .round { background: var(--red); color: #fff; width: 68px; border-radius: 28px; }
+  .ctl.leave .round .i { transform: rotate(135deg); }
+  .ctl:disabled { opacity: .4; cursor: default; }
+  .ctl[data-key]::after { content: attr(data-key); display: none; }
+
+  /* Painel de volume */
+  #volPanel { position: fixed; z-index: 20; right: 18px; bottom: calc(110px + var(--safe-b)); width: 340px;
+    background: rgba(34,26,43,.96); backdrop-filter: blur(18px); border: 1px solid var(--line); border-radius: 22px; padding: 18px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: pop .16s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  #volPanel h3 { margin: 0 0 4px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  #volPanel p { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+  .vol { padding: 12px; border-radius: 14px; background: var(--surface2); margin-top: 10px; }
+  .vol-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+  .vol-head span { display: flex; align-items: center; gap: 8px; }
+  .vol-head .i { width: 18px; height: 18px; color: var(--violet); }
+  .vol-row { display: flex; align-items: center; gap: 10px; }
+  .mute-btn { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: #3a2e48; flex: none; }
+  .mute-btn .i { width: 18px; height: 18px; }
+  .mute-btn.off { background: var(--red); color: #fff; }
+  .pct { width: 44px; text-align: right; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 6px; border-radius: 6px; outline: none;
+    background: linear-gradient(to right, var(--rose) 0%, var(--violet) var(--p, 50%), #46395a var(--p, 50%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: pointer; }
+  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fff; cursor: pointer; }
+  input[type=range]:disabled { opacity: .4; }
+  .close-x { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
+  .close-x:hover { background: var(--surface2); color: var(--text); }
+  .scrim { position: fixed; inset: 0; z-index: 19; background: rgba(0,0,0,.35); }
+
+  /* Toasts */
+  #toasts { position: fixed; z-index: 30; top: 14px; left: 50%; transform: translateX(-50%); display: grid; gap: 8px; width: max-content; max-width: calc(100% - 24px); }
+  .toast { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 14px; font-size: 13.5px;
+    background: rgba(45,35,56,.96); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.4); animation: toastIn .2s ease-out; }
+  .toast .i { width: 18px; height: 18px; color: var(--violet); }
+  .toast.warn .i { color: var(--amber); }
+  .toast.out { opacity: 0; transform: translateY(-6px); transition: .25s; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } }
+
+  @media (max-width: 720px) {
+    .topbar { padding: 10px 12px; }
+    .topbar .brand h1 { display: none; }
+    #stage { margin: 0 8px; border-radius: 20px; }
+    #myShare { width: 46%; }
+    #volPanel { left: 8px; right: 8px; bottom: 8px; width: auto; border-radius: 24px; padding: 20px 18px calc(20px + var(--safe-b)); }
+    .ctl .round { width: 54px; height: 54px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ ÍCONES (Lucide, licença ISC) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
+  <symbol id="i-monitor-up" viewBox="0 0 24 24"><path d="m9 10 3-3 3 3"/><path d="M12 13V7"/><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></symbol>
+  <symbol id="i-monitor-x" viewBox="0 0 24 24"><path d="m14.5 12.5-5-5"/><path d="m9.5 12.5 5-5"/><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></symbol>
+  <symbol id="i-volume-x" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+  <symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></symbol>
+  <symbol id="i-cast" viewBox="0 0 24 24"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8"/><path d="M2 16a5 5 0 0 1 4 4"/><line x1="2" x2="2.01" y1="20" y2="20"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+</svg>
+
+<!-- ===================== ENTRADA ===================== -->
+<div id="join">
+  <div class="card">
+    <div class="brand">
+      <div class="logo"><svg class="i fill"><use href="#i-heart"/></svg></div>
+      <h1>Nossa Chamada</h1>
+    </div>
+    <p class="sub">Vocês dois digitam o <b>mesmo código secreto</b>. Quem entrar primeiro espera o outro chegar.</p>
+
+    <form id="joinForm" autocomplete="on">
+      <div class="field">
+        <label>Quem é você?</label>
+        <div class="who" role="radiogroup">
+          <button type="button" class="who-opt" data-name="Richard" role="radio"><span class="who-av me">R</span>Richard</button>
+          <button type="button" class="who-opt" data-name="Gabriela" role="radio"><span class="who-av them">G</span>Gabriela</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="codeInput">Código secreto da sala</label>
+        <div class="input-wrap">
+          <svg class="i"><use href="#i-lock"/></svg>
+          <input id="codeInput" type="password" maxlength="64" placeholder="Algo que só vocês sabem" autocomplete="off" enterkeyhint="go">
+          <button type="button" class="eye" id="eyeBtn" aria-label="Mostrar código"><svg class="i"><use href="#i-eye"/></svg></button>
+        </div>
+      </div>
+      <button id="joinBtn" class="primary" type="submit">
+        <svg class="i"><use href="#i-login"/></svg><span>Entrar na chamada</span>
+      </button>
+    </form>
+
+    <div id="joinError" class="notice err hidden"><svg class="i"><use href="#i-alert"/></svg><div></div></div>
+    <div id="secureWarn" class="notice err hidden"><svg class="i"><use href="#i-alert"/></svg>
+      <div>Este navegador <b>bloqueia o microfone</b> porque a página foi aberta como arquivo. Abra pelo <b>link https</b> no Chrome ou Safari (não pelo visualizador do WhatsApp).</div>
+    </div>
+
+    <div class="tips">
+      <div><svg class="i"><use href="#i-headphones"/></svg>Use fone de ouvido para evitar eco</div>
+      <div><svg class="i"><use href="#i-mic"/></svg><span>O navegador vai pedir o microfone. Toque em <b>Permitir</b></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== CHAMADA ===================== -->
+<div id="call" class="hidden">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"><svg class="i fill"><use href="#i-heart"/></svg></div>
+      <h1>Nossa Chamada</h1>
+    </div>
+    <div id="statusPill" class="pill waiting"><span class="dot"></span><span id="statusText">Conectando…</span><span id="timer" class="timer hidden">00:00</span></div>
+  </header>
+
+  <main id="stage">
+    <!-- Sem tela compartilhada: mostra as pessoas -->
+    <div id="tiles">
+      <div class="tile">
+        <div id="meAvatar" class="avatar me"><span id="meInitial">?</span>
+          <div id="meBadge" class="badge hidden"><svg class="i"><use href="#i-mic-off"/></svg></div>
+        </div>
+        <div class="tile-name" id="meName">Você</div>
+        <div class="tile-sub">você</div>
+      </div>
+      <div class="tile">
+        <div id="themAvatar" class="avatar empty"><svg class="i" id="themEmptyIcon"><use href="#i-user"/></svg><span id="themInitial" class="hidden"></span>
+          <div id="themBadge" class="badge hidden"><svg class="i"><use href="#i-mic-off"/></svg></div>
+        </div>
+        <div class="tile-name" id="themName">Aguardando…</div>
+        <div class="tile-sub" id="themSub">ainda não entrou</div>
+      </div>
+    </div>
+
+    <!-- Tela recebida -->
+    <div id="screenWrap" class="hidden">
+      <video id="screenVideo" autoplay playsinline muted></video>
+      <div class="overlay-top">
+        <div class="chip live"><svg class="i"><use href="#i-cast"/></svg><span id="screenLabel">Tela</span></div>
+        <button id="fsBtn" class="glass-btn" aria-label="Tela cheia" title="Tela cheia (F)"><svg class="i"><use href="#i-maximize"/></svg></button>
+      </div>
+      <div class="mini-people">
+        <div class="mini"><div id="miniThem" class="av" style="background:linear-gradient(135deg,#ff6f91,#ff9a6b)"></div><span id="miniThemName"></span><svg id="miniThemMuted" class="i hidden"><use href="#i-mic-off"/></svg></div>
+        <div class="mini"><div id="miniMe" class="av" style="background:linear-gradient(135deg,#7b5cff,#b07cff)"></div><span>Você</span><svg id="miniMeMuted" class="i hidden"><use href="#i-mic-off"/></svg></div>
+      </div>
+    </div>
+
+    <!-- Minha prévia quando eu compartilho -->
+    <div id="myShare" class="hidden">
+      <video id="localPreview" autoplay playsinline muted></video>
+      <div class="bar"><span><svg class="i"><use href="#i-cast"/></svg>Você está transmitindo</span><button class="stop-mini" id="stopMini">Parar</button></div>
+    </div>
+  </main>
+
+  <footer class="controls">
+    <button id="micBtn" class="ctl" title="Microfone (M)">
+      <span class="round"><svg class="i"><use href="#i-mic"/></svg></span><span class="lbl">Microfone</span>
+    </button>
+    <button id="shareBtn" class="ctl" title="Compartilhar tela">
+      <span class="round"><svg class="i"><use href="#i-monitor-up"/></svg></span><span class="lbl">Compartilhar</span>
+    </button>
+    <button id="volBtn" class="ctl" title="Volumes">
+      <span class="round"><svg class="i"><use href="#i-sliders"/></svg></span><span class="lbl">Volumes</span>
+    </button>
+    <button id="leaveBtn" class="ctl leave" title="Sair da chamada">
+      <span class="round"><svg class="i"><use href="#i-phone"/></svg></span><span class="lbl">Sair</span>
+    </button>
+  </footer>
+</div>
+
+<!-- Painel de volumes -->
+<div id="scrim" class="scrim hidden"></div>
+<div id="volPanel" class="hidden" role="dialog" aria-label="Volumes">
+  <h3>O que eu escuto <button class="close-x" id="volClose" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></h3>
+  <p>Só muda para você. A outra pessoa não é afetada.</p>
+  <div class="vol">
+    <div class="vol-head"><span><svg class="i"><use href="#i-mic"/></svg><span style="display:inline">Voz de <b id="volThemName">parceiro(a)</b></span></span></div>
+    <div class="vol-row">
+      <button id="muteVoiceBtn" class="mute-btn" aria-label="Mutar voz"><svg class="i"><use href="#i-volume"/></svg></button>
+      <input id="voiceVol" type="range" min="0" max="200" step="1" value="100" aria-label="Volume da voz">
+      <span id="voicePct" class="pct">100%</span>
+    </div>
+  </div>
+  <div class="vol">
+    <div class="vol-head"><span><svg class="i"><use href="#i-tv"/></svg>Áudio da transmissão</span></div>
+    <div class="vol-row">
+      <button id="muteScreenBtn" class="mute-btn" aria-label="Mutar transmissão"><svg class="i"><use href="#i-volume"/></svg></button>
+      <input id="screenVol" type="range" min="0" max="200" step="1" value="100" aria-label="Volume da transmissão">
+      <span id="screenPct" class="pct">100%</span>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<!-- Elemento de apoio para a voz (o som sai pelo Web Audio, que permite volume separado inclusive no iPhone) -->
+<audio id="voiceAudio" autoplay playsinline muted></audio>
+
+<script>
+(() => {
+  // ---------------- Configuração ----------------
+  const PREFIX = 'nossachamada-v1-';
+  const PEER_OPTS = {
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun.cloudflare.com:3478' },
+      ],
+    },
+  };
+  const SCREEN_BITRATE = 6_000_000;
+  const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  const CAN_SHARE = !IS_MOBILE && !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
+  const stereoSdp = (sdp) => sdp.replace(/a=fmtp:(\d+) ([^\r\n]*useinbandfec=1[^\r\n]*)/g, (m, pt, rest) =>
+    `a=fmtp:${pt} ${rest};stereo=1;sprop-stereo=1;maxaveragebitrate=256000`);
+
+  const $ = (id) => document.getElementById(id);
+  const useIcon = (svgEl, name) => svgEl.querySelector('use').setAttribute('href', '#i-' + name);
+  const store = {
+    get: (k, d) => { try { const v = localStorage.getItem('nc_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set: (k, v) => { try { localStorage.setItem('nc_' + k, JSON.stringify(v)); } catch {} },
+  };
+  const initial = (n) => (n || '?').trim().charAt(0).toUpperCase() || '?';
+
+  // ---------------- Estado ----------------
+  let peer = null, slot = null, otherId = null, roomKey = null;
+  let myName = 'Você', partnerName = null, partnerMic = true;
+  let micStream = null, micOn = true;
+  let screenStream = null, screenOutCall = null, screenInCall = null;
+  let voiceCall = null, dataConn = null;
+  let retryTimer = null, connectedAt = null, wakeLock = null, connectedOnce = false;
+
+  // Áudio (Web Audio): volume independente para voz e transmissão, até 200%
+  let ctx = null, voiceGain, screenGain, remoteAnalyser, localAnalyser, voiceSrc = null, screenSrc = null;
+
+  // ---------------- Entrada ----------------
+  const PEOPLE = ['Richard', 'Gabriela'];
+  let chosen = store.get('name', '');
+  const pick = (name) => {
+    chosen = name;
+    document.querySelectorAll('.who-opt').forEach(b => {
+      const on = b.dataset.name === name;
+      b.classList.toggle('sel', on); b.setAttribute('aria-checked', on);
+    });
+  };
+  document.querySelectorAll('.who-opt').forEach(b => b.onclick = () => { pick(b.dataset.name); showJoinError(''); });
+  if (PEOPLE.includes(chosen)) pick(chosen); else chosen = '';
+  $('codeInput').value = store.get('code', '');
+
+  const insecure = !window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia;
+  if (insecure) $('secureWarn').classList.remove('hidden');
+
+  $('eyeBtn').onclick = () => {
+    const inp = $('codeInput'); const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    useIcon($('eyeBtn').querySelector('svg'), show ? 'eye-off' : 'eye');
+  };
+
+  $('joinForm').addEventListener('submit', (e) => { e.preventDefault(); join(); });
+
+  function showJoinError(msg) {
+    const box = $('joinError');
+    if (!msg) return box.classList.add('hidden');
+    box.querySelector('div').innerHTML = msg;
+    box.classList.remove('hidden');
+  }
+
+  function setJoinLoading(on) {
+    const b = $('joinBtn');
+    b.disabled = on;
+    b.innerHTML = on ? '<span class="spinner"></span><span>Pedindo o microfone…</span>'
+                     : '<svg class="i"><use href="#i-login"/></svg><span>Entrar na chamada</span>';
+  }
+
+  async function join() {
+    const name = chosen;
+    const code = $('codeInput').value.trim();
+    if (!name) return showJoinError('Escolha quem é você: <b>Richard</b> ou <b>Gabriela</b>.');
+    if (code.length < 4) { $('codeInput').focus(); return showJoinError('Use um código com pelo menos 4 caracteres.'); }
+    if (insecure) return showJoinError('O microfone só funciona quando a página é aberta por um <b>link https</b>. Abra o link no Chrome ou Safari.');
+    if (typeof Peer === 'undefined') return showJoinError('Não consegui carregar o sistema de conexão. Verifique a internet e recarregue a página.');
+
+    store.set('name', name); store.set('code', code);
+    myName = name;
+    partnerName = PEOPLE.find(p => p !== name);
+    showJoinError('');
+
+    // Precisa ser criado dentro do toque/clique (exigência do iPhone/Android)
+    ensureAudio();
+    setJoinLoading(true);
+
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false,
+      });
+    } catch (e) {
+      setJoinLoading(false);
+      const n = e && e.name;
+      if (n === 'NotAllowedError' || n === 'SecurityError')
+        return showJoinError('O acesso ao microfone foi <b>negado</b>. Toque no cadeado ao lado do endereço, permita o <b>Microfone</b> e tente de novo.');
+      if (n === 'NotFoundError')
+        return showJoinError('Nenhum microfone foi encontrado neste aparelho.');
+      if (n === 'NotReadableError')
+        return showJoinError('O microfone está sendo usado por outro app. Feche-o e tente de novo.');
+      return showJoinError('Não consegui acessar o microfone (' + (n || 'erro') + ').');
+    }
+    ctx.resume().catch(() => {});
+    localAnalyser = ctx.createAnalyser(); localAnalyser.fftSize = 512;
+    ctx.createMediaStreamSource(micStream).connect(localAnalyser);
+
+    roomKey = await hash(code);
+    enterCallUI();
+    register('a');
+  }
+
+  async function hash(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nc|' + text));
+    return Array.from(new Uint8Array(buf)).slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function enterCallUI() {
+    $('join').classList.add('hidden');
+    $('call').classList.remove('hidden');
+    $('meName').textContent = myName;
+    $('meInitial').textContent = initial(myName);
+    $('miniMe').textContent = initial(myName);
+    if (!CAN_SHARE) {
+      $('shareBtn').disabled = true;
+      $('shareBtn').title = 'Compartilhar tela só funciona no computador';
+    }
+    loadVolumes();
+    renderPartner(false);
+    meterLoop();
+  }
+
+  // ---------------- Conexão (PeerJS) ----------------
+  function register(mySlot) {
+    slot = mySlot;
+    const myId = PREFIX + roomKey + '-' + mySlot;
+    otherId = PREFIX + roomKey + '-' + (mySlot === 'a' ? 'b' : 'a');
+    setStatus('Conectando…', 'waiting');
+
+    peer = new Peer(myId, PEER_OPTS);
+
+    peer.on('open', () => { setWaiting(); connectToPartner(); });
+
+    peer.on('error', (err) => {
+      if (err.type === 'unavailable-id') {
+        peer.destroy();
+        if (mySlot === 'a') register('b');
+        else setStatus('Sala cheia', 'err');
+        return;
+      }
+      if (err.type === 'peer-unavailable') { dataConn = null; voiceCall = null; setWaiting(); return; }
+      console.warn('Erro PeerJS:', err.type, err);
+      if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) setStatus('Reconectando…', 'waiting');
+    });
+
+    peer.on('disconnected', () => {
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => { if (peer && !peer.destroyed) peer.reconnect(); }, 2000);
+    });
+
+    peer.on('connection', (conn) => {
+      if (dataConn && slot === 'a') { conn.close(); return; }
+      if (dataConn) dataConn.close();
+      setupData(conn);
+    });
+
+    peer.on('call', (call) => {
+      const kind = call.metadata && call.metadata.kind;
+      if (kind === 'screen') return acceptScreenCall(call);
+      if (voiceCall && slot === 'a') { call.close(); return; }
+      if (voiceCall) voiceCall.close();
+      call.answer(micStream);
+      setupVoice(call);
+    });
+  }
+
+  function connectToPartner() {
+    if (!peer || peer.destroyed || peer.disconnected) return;
+    if (!dataConn) setupData(peer.connect(otherId, { reliable: true }));
+    if (!voiceCall) setupVoice(peer.call(otherId, micStream, { metadata: { kind: 'voice' } }));
+  }
+
+  function setupData(conn) {
+    dataConn = conn;
+    conn.on('open', () => {
+      if (dataConn !== conn) return;
+      send({ type: 'hello', name: myName, mic: micOn });
+      connectedAt = Date.now();
+      connectedOnce = true;
+      setStatus('Conectados', 'ok');
+      requestWakeLock();
+      if (screenStream) startScreenCall();
+    });
+    conn.on('data', onMessage);
+    conn.on('close', () => { if (dataConn === conn) partnerLeft(); });
+    conn.on('error', () => { if (dataConn === conn) partnerLeft(); });
+  }
+
+  function setupVoice(call) {
+    voiceCall = call;
+    call.on('stream', (stream) => { if (voiceCall === call) setVoiceStream(stream); });
+    call.on('close', () => { if (voiceCall === call) { voiceCall = null; setVoiceStream(null); } });
+    call.on('error', () => { if (voiceCall === call) voiceCall = null; });
+  }
+
+  function send(msg) { if (dataConn && dataConn.open) dataConn.send(msg); }
+
+  function onMessage(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    switch (msg.type) {
+      case 'hello': {
+        partnerName = String(msg.name || 'Parceiro(a)').slice(0, 24);
+        partnerMic = !!msg.mic;
+        renderPartner(true);
+        toast(partnerName + ' entrou na chamada', 'heart');
+        break;
+      }
+      case 'mic':
+        partnerMic = !!msg.on;
+        renderPartner(true);
+        break;
+      case 'screen-off':
+        clearIncomingScreen();
+        break;
+      case 'bye':
+        partnerLeft();
+        break;
+    }
+  }
+
+  function partnerLeft() {
+    const wasHere = !!dataConn;
+    dataConn = null;
+    if (voiceCall) { voiceCall.close(); voiceCall = null; }
+    if (screenOutCall) { screenOutCall.close(); screenOutCall = null; }
+    clearIncomingScreen();
+    setVoiceStream(null);
+    connectedAt = null;
+    renderPartner(false);
+    if (wasHere && partnerName) toast(partnerName + ' saiu da chamada', 'info');
+    setWaiting();
+    releaseWakeLock();
+  }
+
+  function setWaiting() {
+    setStatus('Aguardando ' + (partnerName || 'conexão') + '…', 'waiting');
+  }
+
+  function renderPartner(online) {
+    const av = $('themAvatar');
+    const name = partnerName || 'Aguardando…';
+    $('themName').textContent = name;
+    $('themSub').textContent = online ? (partnerMic ? 'na chamada' : 'microfone mutado') : (connectedOnce ? 'saiu da chamada' : 'ainda não entrou');
+    $('volThemName').textContent = partnerName || 'parceiro(a)';
+    $('miniThemName').textContent = partnerName || '';
+    $('miniThem').textContent = initial(partnerName);
+    if (online) {
+      av.className = 'avatar them';
+      $('themEmptyIcon').classList.add('hidden');
+      $('themInitial').classList.remove('hidden');
+      $('themInitial').textContent = initial(partnerName);
+    } else {
+      av.className = 'avatar empty';
+      $('themEmptyIcon').classList.remove('hidden');
+      $('themInitial').classList.add('hidden');
+    }
+    $('themBadge').classList.toggle('hidden', !online || partnerMic);
+    $('miniThemMuted').classList.toggle('hidden', partnerMic);
+  }
+
+  function setStatus(text, kind) {
+    $('statusText').textContent = text;
+    $('statusPill').className = 'pill ' + kind;
+    $('timer').classList.toggle('hidden', kind !== 'ok');
+  }
+
+  setInterval(() => {
+    if (!connectedAt) return;
+    const s = Math.floor((Date.now() - connectedAt) / 1000);
+    const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+    $('timer').textContent = (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  }, 1000);
+
+  // ---------------- Web Audio ----------------
+  function ensureAudio() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
+      voiceGain = ctx.createGain(); voiceGain.connect(ctx.destination);
+      screenGain = ctx.createGain(); screenGain.connect(ctx.destination);
+      remoteAnalyser = ctx.createAnalyser(); remoteAnalyser.fftSize = 512;
+    }
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  }
+  // Celulares às vezes suspendem o áudio; retoma no próximo toque ou ao voltar para o app
+  ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => ctx && ctx.state !== 'running' && ctx.resume().catch(() => {}), { passive: true }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') { if (ctx) ctx.resume().catch(() => {}); if (connectedAt) requestWakeLock(); }
+  });
+
+  function setVoiceStream(stream) {
+    if (voiceSrc) { try { voiceSrc.disconnect(); } catch {} voiceSrc = null; }
+    const a = $('voiceAudio');
+    a.srcObject = stream || null;
+    if (!stream || !stream.getAudioTracks().length) return;
+    a.play().catch(() => {}); // necessário no Chrome para o Web Audio receber o som
+    voiceSrc = ctx.createMediaStreamSource(stream);
+    voiceSrc.connect(voiceGain);
+    voiceSrc.connect(remoteAnalyser);
+  }
+
+  function setScreenAudio(stream) {
+    if (screenSrc) { try { screenSrc.disconnect(); } catch {} screenSrc = null; }
+    if (!stream || !stream.getAudioTracks().length) return;
+    screenSrc = ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks()));
+    screenSrc.connect(screenGain);
+  }
+
+  function level(an) {
+    if (!an) return 0;
+    const d = new Uint8Array(an.fftSize);
+    an.getByteTimeDomainData(d);
+    let sum = 0;
+    for (const v of d) { const x = (v - 128) / 128; sum += x * x; }
+    return Math.sqrt(sum / d.length);
+  }
+
+  let meSpeak = 0, themSpeak = 0;
+  function meterLoop() {
+    const me = micOn ? level(localAnalyser) : 0;
+    const them = voiceSrc && !vol.voiceMuted ? level(remoteAnalyser) : 0;
+    meSpeak = me > 0.035 ? 8 : Math.max(0, meSpeak - 1);
+    themSpeak = them > 0.03 ? 8 : Math.max(0, themSpeak - 1);
+    $('meAvatar').classList.toggle('speaking', meSpeak > 0);
+    $('miniMe').classList.toggle('speaking', meSpeak > 0);
+    $('themAvatar').classList.toggle('speaking', themSpeak > 0 && !!dataConn);
+    $('miniThem').classList.toggle('speaking', themSpeak > 0);
+    requestAnimationFrame(meterLoop);
+  }
+
+  // ---------------- Microfone ----------------
+  $('micBtn').onclick = toggleMic;
+  function toggleMic() {
+    if (!micStream) return;
+    micOn = !micOn;
+    micStream.getAudioTracks().forEach(t => t.enabled = micOn);
+    $('micBtn').classList.toggle('off', !micOn);
+    useIcon($('micBtn'), micOn ? 'mic' : 'mic-off');
+    $('micBtn').querySelector('.lbl').textContent = micOn ? 'Microfone' : 'Mutado';
+    $('meBadge').classList.toggle('hidden', micOn);
+    $('miniMeMuted').classList.toggle('hidden', micOn);
+    send({ type: 'mic', on: micOn });
+  }
+
+  // ---------------- Compartilhar tela ----------------
+  $('shareBtn').onclick = () => (screenStream ? stopShare() : startShare());
+  $('stopMini').onclick = stopShare;
+
+  async function startShare() {
+    if (!CAN_SHARE) return toast('Compartilhar tela só funciona no computador', 'alert', 'warn');
+    try {
+      screenStream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: 30, max: 60 } },
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        systemAudio: 'include',
+        selfBrowserSurface: 'exclude',
+        surfaceSwitching: 'include',
+        restrictOwnAudio: true,
+        suppressLocalAudioPlayback: false,
+      });
+    } catch { screenStream = null; return; }
+
+    const vt = screenStream.getVideoTracks()[0];
+    if (vt) { vt.contentHint = 'motion'; vt.addEventListener('ended', stopShare); }
+    $('localPreview').srcObject = screenStream;
+    $('myShare').classList.remove('hidden');
+    $('shareBtn').classList.add('on');
+    useIcon($('shareBtn'), 'monitor-x');
+    $('shareBtn').querySelector('.lbl').textContent = 'Parar';
+    if (!screenStream.getAudioTracks().length)
+      toast('Transmitindo sem áudio. Para ela ouvir o som, pare e marque “Compartilhar áudio”.', 'alert', 'warn', 7000);
+    else toast('Transmitindo tela com áudio', 'check');
+    startScreenCall();
+  }
+
+  function startScreenCall() {
+    if (!screenStream || !dataConn || !dataConn.open) return;
+    if (screenOutCall) screenOutCall.close();
+    const call = peer.call(otherId, screenStream, { metadata: { kind: 'screen' }, sdpTransform: stereoSdp });
+    screenOutCall = call;
+    call.on('stream', () => boostBitrate(call));
+    setTimeout(() => boostBitrate(call), 2500);
+    call.on('close', () => { if (screenOutCall === call) screenOutCall = null; });
+  }
+
+  async function boostBitrate(call) {
+    try {
+      const pc = call.peerConnection; if (!pc) return;
+      for (const sender of pc.getSenders()) {
+        if (!sender.track) continue;
+        const p = sender.getParameters();
+        if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+        if (sender.track.kind === 'video') { p.encodings[0].maxBitrate = SCREEN_BITRATE; p.degradationPreference = 'maintain-framerate'; }
+        else p.encodings[0].maxBitrate = 256000;
+        await sender.setParameters(p).catch(() => {});
+      }
+    } catch {}
+  }
+
+  function stopShare() {
+    if (!screenStream) return;
+    screenStream.getTracks().forEach(t => t.stop());
+    screenStream = null;
+    if (screenOutCall) { screenOutCall.close(); screenOutCall = null; }
+    send({ type: 'screen-off' });
+    $('localPreview').srcObject = null;
+    $('myShare').classList.add('hidden');
+    $('shareBtn').classList.remove('on');
+    useIcon($('shareBtn'), 'monitor-up');
+    $('shareBtn').querySelector('.lbl').textContent = 'Compartilhar';
+  }
+
+  function acceptScreenCall(call) {
+    if (screenInCall) screenInCall.close();
+    screenInCall = call;
+    call.answer(undefined, { sdpTransform: stereoSdp });
+    let announced = false;
+    call.on('stream', (stream) => {
+      if (screenInCall !== call) return;
+      const v = $('screenVideo');
+      if (v.srcObject !== stream) v.srcObject = stream;
+      v.muted = true;
+      v.play().catch(() => {});
+      setScreenAudio(stream);
+      $('screenWrap').classList.remove('hidden');
+      $('tiles').classList.add('hidden');
+      $('screenLabel').textContent = 'Tela de ' + (partnerName || 'parceiro(a)');
+      if (!announced) { announced = true; toast((partnerName || 'A outra pessoa') + ' começou a transmitir', 'cast'); }
+    });
+    call.on('close', () => { if (screenInCall === call) clearIncomingScreen(); });
+  }
+
+  function clearIncomingScreen() {
+    if (screenInCall) { const c = screenInCall; screenInCall = null; c.close(); }
+    setScreenAudio(null);
+    $('screenVideo').srcObject = null;
+    $('screenWrap').classList.add('hidden');
+    $('tiles').classList.remove('hidden');
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
+  // Tela cheia (no iPhone usa o modo de vídeo nativo)
+  function toggleFullscreen() {
+    const wrap = $('screenWrap'), v = $('screenVideo');
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
+    else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+  }
+  $('fsBtn').onclick = toggleFullscreen;
+  $('screenVideo').ondblclick = toggleFullscreen;
+  document.addEventListener('fullscreenchange', () => {
+    useIcon($('fsBtn'), document.fullscreenElement ? 'minimize' : 'maximize');
+  });
+
+  // ---------------- Volumes ----------------
+  const vol = { voice: 100, screen: 100, voiceMuted: false, screenMuted: false };
+
+  function loadVolumes() {
+    Object.assign(vol, store.get('vol', {}));
+    $('voiceVol').value = vol.voice;
+    $('screenVol').value = vol.screen;
+    applyVolumes();
+  }
+
+  function paintRange(el) { el.style.setProperty('--p', (el.value / el.max * 100) + '%'); }
+
+  function applyVolumes() {
+    if (ctx) {
+      voiceGain.gain.setTargetAtTime(vol.voiceMuted ? 0 : vol.voice / 100, ctx.currentTime, 0.02);
+      screenGain.gain.setTargetAtTime(vol.screenMuted ? 0 : vol.screen / 100, ctx.currentTime, 0.02);
+    }
+    $('voicePct').textContent = vol.voice + '%';
+    $('screenPct').textContent = vol.screen + '%';
+    paintRange($('voiceVol')); paintRange($('screenVol'));
+    $('voiceVol').disabled = vol.voiceMuted;
+    $('screenVol').disabled = vol.screenMuted;
+    $('muteVoiceBtn').classList.toggle('off', vol.voiceMuted);
+    $('muteScreenBtn').classList.toggle('off', vol.screenMuted);
+    useIcon($('muteVoiceBtn'), vol.voiceMuted ? 'volume-x' : 'volume');
+    useIcon($('muteScreenBtn'), vol.screenMuted ? 'volume-x' : 'volume');
+    $('volBtn').classList.toggle('off', vol.voiceMuted || vol.screenMuted);
+    store.set('vol', vol);
+  }
+
+  $('voiceVol').oninput = (e) => { vol.voice = +e.target.value; applyVolumes(); };
+  $('screenVol').oninput = (e) => { vol.screen = +e.target.value; applyVolumes(); };
+  $('muteVoiceBtn').onclick = () => { vol.voiceMuted = !vol.voiceMuted; applyVolumes(); };
+  $('muteScreenBtn').onclick = () => { vol.screenMuted = !vol.screenMuted; applyVolumes(); };
+
+  const openVol = (open) => {
+    $('volPanel').classList.toggle('hidden', !open);
+    $('scrim').classList.toggle('hidden', !open);
+    $('volBtn').classList.toggle('on', open && !(vol.voiceMuted || vol.screenMuted));
+  };
+  $('volBtn').onclick = () => openVol($('volPanel').classList.contains('hidden'));
+  $('volClose').onclick = () => openVol(false);
+  $('scrim').onclick = () => openVol(false);
+
+  // ---------------- Atalhos (computador) ----------------
+  document.addEventListener('keydown', (e) => {
+    if ($('call').classList.contains('hidden') || e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'm') toggleMic();
+    else if (k === 'f' && !$('screenWrap').classList.contains('hidden')) toggleFullscreen();
+    else if (k === 'escape') openVol(false);
+  });
+
+  // ---------------- Tela ligada no celular ----------------
+  async function requestWakeLock() {
+    try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch {}
+  }
+  function releaseWakeLock() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+
+  // ---------------- Avisos ----------------
+  function toast(text, icon = 'info', kind = '', ms = 3500) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + kind;
+    el.innerHTML = `<svg class="i"><use href="#i-${icon}"/></svg><span></span>`;
+    el.querySelector('span').textContent = text;
+    $('toasts').appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, ms);
+  }
+
+  // ---------------- Sair ----------------
+  $('leaveBtn').onclick = leave;
+  window.addEventListener('pagehide', () => send({ type: 'bye' }));
+
+  function leave() {
+    send({ type: 'bye' });
+    setTimeout(() => {
+      if (screenStream) screenStream.getTracks().forEach(t => t.stop());
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
+      if (peer) peer.destroy();
+      location.reload();
+    }, 200);
+  }
+})();
+</script>
+</body>
+</html>
