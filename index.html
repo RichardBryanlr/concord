@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#120e17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Concord</title>
@@ -191,38 +191,54 @@
   .close-x:hover { background: var(--surface2); color: var(--text); }
   .scrim { position: fixed; inset: 0; z-index: 19; background: rgba(0,0,0,.35); }
 
-  /* Chat */
-  #chat { position: fixed; z-index: 18; top: 0; right: 0; bottom: 0; width: 360px; display: flex; flex-direction: column;
-    background: var(--bg2); border-left: 1px solid var(--line); }
-  #call.chatting { right: 360px; }
-  .chat-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 10px 18px; font-weight: 700; }
-  #msgs { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 14px; display: flex; flex-direction: column; gap: 6px; }
-  .msg { max-width: 82%; align-self: flex-start; display: flex; flex-direction: column; gap: 3px; }
-  .msg.mine { align-self: flex-end; align-items: flex-end; }
-  .bubble { padding: 9px 13px; border-radius: 16px; background: var(--surface2); font-size: 14.5px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .msg.mine .bubble { background: #6b46b8; }
-  .msg.pending { opacity: .55; }
-  .msg time { font-size: 11px; color: var(--muted); padding: 0 4px; }
-  .msg img { display: block; max-width: 100%; max-height: 300px; border-radius: 16px; cursor: pointer; }
-  .msg img.sticker { width: 132px; height: 132px; object-fit: contain; border-radius: 0; }
-  .big-emoji { font-size: 64px; line-height: 1.15; }
-  #stickers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 236px; overflow-y: auto; padding: 10px 14px; border-top: 1px solid var(--line); }
-  #stickers button { aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center; font-size: 40px; overflow: hidden; color: var(--muted); }
+  /* Chat: painel embaixo da chamada */
+  #call.chatting { grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr); }
+  #call.chatting.watching { grid-template-rows: auto minmax(0, 2fr) auto minmax(0, 1fr); }
+  #call.chatting .avatar { width: clamp(72px, 13vh, 148px); font-size: clamp(28px, 5vh, 56px); }
+  #chat { position: relative; display: flex; flex-direction: column; min-height: 0; margin: 0 14px 14px; border-radius: 24px; overflow: hidden;
+    background: var(--bg2); border: 1px solid var(--line); }
+  #msgs { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 14px 0 10px; display: flex; flex-direction: column; }
+  #msgs > :first-child { margin-top: auto; }
+  .msg { position: relative; padding: 1px 48px 1px 68px; font-size: 15px; line-height: 1.45; }
+  .msg + .msg { margin-top: 14px; }
+  .msg.cont { margin-top: 2px; }
+  .msg .av { position: absolute; left: 18px; top: 3px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, #ff6f91, #ff9a6b); }
+  .msg.mine .av { background: linear-gradient(135deg, #7b5cff, #b07cff); }
+  .who-line { display: flex; align-items: baseline; gap: 8px; }
+  .who-line b { font-weight: 600; }
+  .msg time { font-size: 11.5px; color: var(--muted); }
+  .msg.cont .av, .msg.cont .who-line { display: none; }
+  .msg[data-day]::before { content: attr(data-day); display: block; margin: 6px -48px 10px -68px; text-align: center; font-size: 12px; font-weight: 500; color: var(--muted); }
+  .msg[data-day] .av { top: 38px; }
+  .msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.pending > :not(.av, .who-line) { opacity: .45; }
+  .msg img { display: block; margin-top: 4px; max-width: min(380px, 100%); max-height: 280px; border-radius: 16px; cursor: pointer; }
+  .msg img.sticker { width: 140px; height: 140px; object-fit: contain; border-radius: 0; }
+  .msg p.big-emoji { font-size: 48px; line-height: 1.2; }
+  #composer { flex: none; display: flex; align-items: flex-end; margin: 0 12px 12px; padding: 0 4px; border-radius: 16px; background: var(--surface2); border: 1px solid transparent; }
+  #composer:focus-within { border-color: var(--violet); }
+  #composer textarea { flex: 1; min-width: 0; height: 46px; max-height: 120px; resize: none; padding: 12px 6px; border: 0; background: none; color: var(--text);
+    font: inherit; font-size: 16px; line-height: 22px; outline: none; }
+  #composer textarea::placeholder { color: var(--muted); white-space: nowrap; }
+  .tool { width: 42px; height: 46px; display: grid; place-items: center; flex: none; color: var(--muted); }
+  .tool:hover, .tool.on { color: var(--text); }
+  .tool.send { color: var(--rose); }
+  #msgInput:placeholder-shown ~ .send { display: none; }
+  #stickers { position: absolute; z-index: 5; right: 12px; bottom: 70px; width: min(360px, calc(100% - 24px)); max-height: min(280px, calc(100% - 82px));
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow-y: auto; padding: 12px; border-radius: 18px;
+    background: var(--surface); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: pop .16s ease-out; }
+  #stickers button { aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center; font-size: 38px; padding: 6px; overflow: hidden; color: var(--muted); }
   #stickers button:hover { background: var(--surface2); }
   #stickers img { width: 100%; height: 100%; object-fit: contain; }
-  #composer { display: flex; align-items: flex-end; gap: 4px; padding: 10px 10px calc(10px + var(--safe-b)); border-top: 1px solid var(--line); }
-  #composer textarea { flex: 1; min-width: 0; height: 44px; max-height: 120px; resize: none; padding: 11px 14px; border-radius: 16px; border: 1px solid var(--line);
-    background: var(--surface2); color: var(--text); font: inherit; font-size: 16px; line-height: 20px; outline: none; }
-  #composer textarea:focus { border-color: var(--violet); }
-  .tool { width: 40px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex: none; color: var(--muted); }
-  .tool:hover, .tool.on { color: var(--text); background: var(--surface2); }
-  .tool.send { color: var(--rose); }
   #viewer { position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.92); display: grid; place-items: center; }
   #viewer img { max-width: 100vw; max-height: 100vh; object-fit: contain; }
   #viewer button { position: absolute; bottom: calc(20px + var(--safe-b)); height: 44px; padding: 0 18px; border-radius: 999px; background: var(--surface2); font-weight: 600; font-size: 14px; }
   .count { position: absolute; top: -2px; right: -2px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--rose); color: #fff;
     font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center; }
   .ctl .round { position: relative; }
+  .head-btn { display: none; width: 40px; height: 40px; border-radius: 50%; place-items: center; background: var(--surface2); }
+  .head-btn.off { background: var(--red); }
 
   /* Toasts */
   .unlock { position: fixed; z-index: 40; top: 64px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
@@ -241,10 +257,20 @@
     .topbar .brand h1 { display: none; }
     #stage { margin: 0 8px; border-radius: 20px; }
     #myShare { width: 46%; }
-    #chat { width: 100%; border: 0; }
-    #call.chatting { right: 0; }
     #volPanel { left: 8px; right: 8px; bottom: 8px; width: auto; border-radius: 24px; padding: 20px 18px calc(20px + var(--safe-b)); }
     .ctl .round { width: 54px; height: 54px; }
+  }
+  /* Celular: o chat ocupa a tela. Assistindo a uma transmissão, ela fica no topo */
+  @media (max-width: 720px), (max-height: 520px) {
+    #call.chatting { grid-template-rows: auto minmax(0, 1fr); }
+    #call.chatting.watching { grid-template-rows: auto auto minmax(0, 1fr); }
+    #call.chatting .head-btn { display: grid; }
+    #call.chatting .topbar .brand, #call.chatting .controls, #call.chatting .mini-people, #call.chatting:not(.watching) #stage { display: none; }
+    #call.chatting #stage { aspect-ratio: 16/9; max-height: 45vh; margin-bottom: 8px; }
+    #chat { margin: 0 8px calc(8px + var(--safe-b)); border-radius: 20px; }
+    .msg { padding: 1px 14px 1px 62px; }
+    .msg .av { left: 12px; }
+    .msg[data-day]::before { margin: 6px -14px 10px -62px; }
   }
 </style>
 </head>
@@ -276,8 +302,8 @@
   <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></symbol>
   <symbol id="i-cast" viewBox="0 0 24 24"><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 1 8 8"/><path d="M2 16a5 5 0 0 1 4 4"/><line x1="2" x2="2.01" y1="20" y2="20"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
-  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
   <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
@@ -332,11 +358,13 @@
 <!-- ===================== CHAMADA ===================== -->
 <div id="call" class="hidden">
   <header class="topbar">
+    <button id="chatClose" class="head-btn" aria-label="Voltar para a chamada"><svg class="i"><use href="#i-back"/></svg></button>
     <div class="brand">
       <div class="logo"><svg class="i fill"><use href="#i-heart"/></svg></div>
       <h1>Concord</h1>
     </div>
     <div id="statusPill" class="pill waiting"><span class="dot"></span><span id="statusText">Conectando…</span><span id="timer" class="timer hidden">00:00</span></div>
+    <button id="headMic" class="head-btn" aria-label="Microfone"><svg class="i"><use href="#i-mic"/></svg></button>
   </header>
 
   <main id="stage">
@@ -395,22 +423,21 @@
       <span class="round"><svg class="i"><use href="#i-phone"/></svg></span><span class="lbl">Sair</span>
     </button>
   </footer>
+
+  <section id="chat" class="hidden" aria-label="Chat">
+    <div id="msgs" aria-live="polite"></div>
+    <div id="stickers" class="hidden"></div>
+    <form id="composer">
+      <button type="button" class="tool" id="imgBtn" aria-label="Enviar imagem ou GIF" title="Imagem ou GIF"><svg class="i"><use href="#i-plus"/></svg></button>
+      <textarea id="msgInput" rows="1" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem" enterkeyhint="send"></textarea>
+      <button type="button" class="tool" id="stickerBtn" aria-label="Figurinhas" title="Figurinhas"><svg class="i"><use href="#i-smile"/></svg></button>
+      <button class="tool send" aria-label="Enviar"><svg class="i"><use href="#i-send"/></svg></button>
+    </form>
+    <input id="imgFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden>
+    <input id="stickerFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden>
+  </section>
 </div>
 
-<!-- Chat -->
-<aside id="chat" class="hidden" aria-label="Chat">
-  <div class="chat-head">Chat <button class="close-x" id="chatClose" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div id="msgs" aria-live="polite"></div>
-  <div id="stickers" class="hidden"></div>
-  <form id="composer">
-    <button type="button" class="tool" id="imgBtn" aria-label="Enviar imagem ou GIF"><svg class="i"><use href="#i-image"/></svg></button>
-    <button type="button" class="tool" id="stickerBtn" aria-label="Figurinhas"><svg class="i"><use href="#i-smile"/></svg></button>
-    <textarea id="msgInput" rows="1" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem" enterkeyhint="send"></textarea>
-    <button class="tool send" aria-label="Enviar"><svg class="i"><use href="#i-send"/></svg></button>
-  </form>
-  <input id="imgFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden>
-  <input id="stickerFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp" multiple hidden>
-</aside>
 <div id="viewer" class="hidden" role="dialog" aria-label="Imagem"><img alt=""><button type="button"></button></div>
 
 <!-- Painel de volumes -->
@@ -477,6 +504,7 @@
     get: (k, d) => { try { const v = localStorage.getItem('nc_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem('nc_' + k, JSON.stringify(v)); } catch {} },
   };
+  const COMPACT = matchMedia('(max-width: 720px), (max-height: 520px)');
   const initial = (n) => (n || '?').trim().charAt(0).toUpperCase() || '?';
 
   // ---------------- Estado ----------------
@@ -582,6 +610,7 @@
     enterCallUI();
     register('a');
     if (NATIVE) NATIVE.callStarted(micOn);
+    openChat(!COMPACT.matches); // no computador o chat já começa aberto
     openChatRoom();
   }
 
@@ -596,6 +625,7 @@
     $('meName').textContent = myName;
     $('meInitial').textContent = initial(myName);
     $('miniMe').textContent = initial(myName);
+    $('msgInput').placeholder = 'Conversar com ' + partnerName;
     if (!CAN_SHARE) {
       $('shareBtn').classList.add('hidden');
     }
@@ -876,7 +906,7 @@
   }
 
   // ---------------- Microfone ----------------
-  $('micBtn').onclick = toggleMic;
+  $('micBtn').onclick = $('headMic').onclick = toggleMic;
   function toggleMic() {
     if (!micStream) return;
     micOn = !micOn;
@@ -884,6 +914,8 @@
     $('micBtn').classList.toggle('off', !micOn);
     useIcon($('micBtn'), micOn ? 'mic' : 'mic-off');
     $('micBtn').querySelector('.lbl').textContent = micOn ? 'Microfone' : 'Mutado';
+    $('headMic').classList.toggle('off', !micOn);
+    useIcon($('headMic'), micOn ? 'mic' : 'mic-off');
     $('meBadge').classList.toggle('hidden', micOn);
     $('miniMeMuted').classList.toggle('hidden', micOn);
     send({ type: 'mic', on: micOn });
@@ -981,6 +1013,7 @@
       setScreenAudio(stream);
       $('screenWrap').classList.remove('hidden');
       $('tiles').classList.add('hidden');
+      $('call').classList.add('watching');
       $('screenLabel').textContent = 'Tela de ' + (partnerName || 'parceiro(a)');
       if (!announced) { announced = true; toast((partnerName || 'A outra pessoa') + ' começou a transmitir', 'cast'); play('screen'); }
     });
@@ -993,6 +1026,7 @@
     $('screenVideo').srcObject = null;
     $('screenWrap').classList.add('hidden');
     $('tiles').classList.remove('hidden');
+    $('call').classList.remove('watching');
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
 
@@ -1079,7 +1113,7 @@
     if (!$('viewer').classList.contains('hidden')) { closeViewer(); return true; }
     if (!$('volPanel').classList.contains('hidden')) { openVol(false); return true; }
     if (!$('stickers').classList.contains('hidden')) { openStickers(false); return true; }
-    if (!$('chat').classList.contains('hidden')) { openChat(false); return true; }
+    if (COMPACT.matches && !$('chat').classList.contains('hidden')) { openChat(false); return true; }
     return false;
   }
 
@@ -1175,8 +1209,11 @@
     for (const m of list) {
       known.add(m.id);
       $('msgs').insertBefore(renderMsg(m), first);
+      groupMsg(document.getElementById('m-' + m.id));
       if (m.from === myName && !m.ok) { pending.set(m.id, m); transmit(m); }
     }
+    if (first) groupMsg(first);
+    scrollChat(true);
   }
 
   function transmit(m) {
@@ -1187,7 +1224,7 @@
   function sendChat(part) {
     const m = { id: newId(), room: roomKey, from: myName, at: Date.now(), ok: false, ...part };
     known.add(m.id); pending.set(m.id, m);
-    $('msgs').append(renderMsg(m));
+    groupMsg($('msgs').appendChild(renderMsg(m)));
     scrollChat(true);
     saveMsg(m); transmit(m);
     play('sent');
@@ -1214,26 +1251,36 @@
       m.data = raw.data; m.mime = raw.mime;
     } else return;
     known.add(id);
-    $('msgs').append(renderMsg(m));
+    groupMsg($('msgs').appendChild(renderMsg(m)));
     scrollChat();
     await saveMsg(m);
     send({ type: 'chat-ack', id });
     play('message');
-    if ($('chat').classList.contains('hidden')) setUnread(unread + 1);
+    if (document.hidden || $('chat').classList.contains('hidden')) setUnread(unread + 1);
   }
 
   function setUnread(n) {
     unread = n;
     $('unread').textContent = n > 99 ? '99+' : n;
     $('unread').classList.toggle('hidden', !n);
+    document.title = (n ? '(' + n + ') ' : '') + 'Concord';
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !$('chat').classList.contains('hidden')) setUnread(0);
+  });
 
   const blobUrl = (m) => URL.createObjectURL(new Blob([m.data], { type: m.mime }));
 
   function renderMsg(m) {
-    const el = document.createElement('div');
+    const el = document.createElement('div'), d = new Date(m.at);
     el.id = 'm-' + m.id;
     el.className = 'msg' + (m.from === myName ? ' mine' : '') + (m.ok ? '' : ' pending');
+    el.dataset.from = m.from; el.dataset.at = m.at;
+    const av = document.createElement('div'); av.className = 'av'; av.textContent = initial(m.from);
+    const line = document.createElement('div'); line.className = 'who-line';
+    const who = document.createElement('b'); who.textContent = m.from;
+    const t = document.createElement('time'); t.textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    line.append(who, t);
     let body;
     if (m.data) {
       body = document.createElement('img');
@@ -1243,20 +1290,28 @@
       body.src = blobUrl(m);
       body.onclick = () => openViewer(m, body.src);
     } else {
-      body = document.createElement('div');
-      body.className = m.kind === 'emoji' ? 'big-emoji' : 'bubble';
+      body = document.createElement('p');
+      if (m.kind === 'emoji') body.className = 'big-emoji';
       body.textContent = m.text;
     }
-    const t = document.createElement('time'), d = new Date(m.at);
-    t.textContent = d.toLocaleString('pt-BR', d.toDateString() === new Date().toDateString()
-      ? { hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    el.append(body, t);
+    el.append(av, line, body);
     return el;
+  }
+
+  // Junta mensagens seguidas da mesma pessoa e marca onde começa cada dia
+  function groupMsg(el) {
+    const prev = el.previousElementSibling, at = new Date(+el.dataset.at);
+    const sameDay = prev && new Date(+prev.dataset.at).toDateString() === at.toDateString();
+    if (sameDay) delete el.dataset.day;
+    else el.dataset.day = at.toDateString() === new Date().toDateString() ? 'Hoje' : at.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+    el.classList.toggle('cont', !!sameDay && prev.dataset.from === el.dataset.from && at - prev.dataset.at < 7 * 60000);
   }
   // Acompanha o fim da conversa, sem puxar quem está lendo mensagens antigas
   let atEnd = true;
   $('msgs').onscroll = () => { const b = $('msgs'); atEnd = b.scrollHeight - b.scrollTop - b.clientHeight < 60; };
   function scrollChat(force) { if (force === true || atEnd) $('msgs').scrollTop = $('msgs').scrollHeight; }
+
+  new ResizeObserver(() => scrollChat()).observe($('msgs')); // teclado aberto, tela chegando
 
   function openChat(open) {
     $('chat').classList.toggle('hidden', !open);
@@ -1270,7 +1325,7 @@
   $('chatBtn').onclick = () => openChat($('chat').classList.contains('hidden'));
   $('chatClose').onclick = () => openChat(false);
 
-  const fitInput = () => { const t = $('msgInput'); t.style.height = ''; t.style.height = Math.max(44, t.scrollHeight + 2) + 'px'; };
+  const fitInput = () => { const t = $('msgInput'); t.style.height = ''; t.style.height = Math.max(44, t.scrollHeight) + 'px'; };
   $('msgInput').oninput = fitInput;
   $('msgInput').onkeydown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit(); }
@@ -1333,11 +1388,11 @@
     const add = btn('Criar figurinha', () => $('stickerFile').click());
     add.innerHTML = '<svg class="i"><use href="#i-plus"/></svg>';
     const saved = mine.reverse().map(s => {
-      const b = btn('Figurinha', () => sendChat({ kind: 'sticker', data: s.data, mime: s.mime }));
+      const b = btn('Figurinha', () => { openStickers(false); sendChat({ kind: 'sticker', data: s.data, mime: s.mime }); });
       const img = document.createElement('img'); img.alt = ''; img.src = blobUrl(s);
       b.append(img); return b;
     });
-    const emojis = EMOJI_STICKERS.map(x => { const b = btn(x, () => sendChat({ kind: 'emoji', text: x })); b.textContent = x; return b; });
+    const emojis = EMOJI_STICKERS.map(x => { const b = btn(x, () => { openStickers(false); sendChat({ kind: 'emoji', text: x }); }); b.textContent = x; return b; });
     box.replaceChildren(add, ...saved, ...emojis);
   }
 
