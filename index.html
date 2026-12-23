@@ -63,14 +63,6 @@
   .input-wrap input:focus { border-color: var(--violet); box-shadow: 0 0 0 4px rgba(176,124,255,.15); }
   .eye { position: absolute; right: 6px; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
   .eye:hover { background: var(--surface2); color: var(--text); }
-  .who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .who-opt { height: 56px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg2); display: flex; align-items: center;
-    gap: 10px; padding: 0 12px; font-weight: 600; font-size: 15px; transition: border-color .15s, background .15s, box-shadow .15s; }
-  .who-opt:hover { background: var(--surface2); }
-  .who-opt.sel { border-color: var(--violet); background: rgba(176,124,255,.12); box-shadow: 0 0 0 4px rgba(176,124,255,.15); }
-  .who-av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #fff; flex: none; }
-  .who-av.me { background: linear-gradient(135deg, #7b5cff, #b07cff); }
-  .who-av.them { background: linear-gradient(135deg, #ff6f91, #ff9a6b); }
   .primary { width: 100%; height: 52px; margin-top: 8px; border-radius: 14px; font-weight: 700; font-size: 15px;
     display: flex; align-items: center; justify-content: center; gap: 10px; color: #fff;
     background: linear-gradient(135deg, var(--rose), var(--violet)); box-shadow: 0 10px 28px rgba(255,111,145,.3);
@@ -112,16 +104,26 @@
   /* Pessoas */
   #tiles { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: clamp(24px, 8vw, 90px); padding: 24px; flex-wrap: wrap; }
   .tile { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .avatar { position: relative; width: clamp(96px, 22vw, 148px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  .avatar { position: relative; width: clamp(96px, 22vw, 148px); aspect-ratio: 1; min-height: 0; border-radius: 50%; display: grid; place-items: center;
     font-size: clamp(36px, 8vw, 56px); font-weight: 700; color: #fff; transition: box-shadow .12s; }
   .avatar.me { background: linear-gradient(135deg, #7b5cff, #b07cff); }
-  .avatar.them { background: linear-gradient(135deg, #ff6f91, #ff9a6b); }
   .avatar.empty { background: transparent; border: 2px dashed rgba(255,255,255,.18); color: var(--muted); animation: pulse 2s ease-in-out infinite; }
-  .avatar.empty .i { width: 40%; height: 40%; }
+  .avatar.empty .i { width: 40%; height: auto; aspect-ratio: 1; }
   .avatar.speaking { box-shadow: 0 0 0 4px var(--bg2), 0 0 0 7px var(--green); }
   .badge { position: absolute; right: 4%; bottom: 4%; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
     background: var(--red); color: #fff; border: 3px solid var(--bg2); }
   .badge .i { width: 16px; height: 16px; }
+  /* Cor de cada pessoa; você é sempre a violeta */
+  .tone0 { background: linear-gradient(135deg, #ff6f91, #ff9a6b) !important; }
+  .tone1 { background: linear-gradient(135deg, #1fa98a, #5fd6a0) !important; }
+  .tone2 { background: linear-gradient(135deg, #2f80ed, #56b4f5) !important; }
+  .tone3 { background: linear-gradient(135deg, #e08a1e, #f5c04e) !important; }
+  .tone4 { background: linear-gradient(135deg, #c944b8, #f07ad0) !important; }
+  .tone5 { background: linear-gradient(135deg, #d6453d, #ff7f6b) !important; }
+  #tiles.many { gap: 18px 26px; align-content: center; overflow-y: auto; padding: 14px; }
+  #tiles.many .tile { gap: 8px; }
+  #tiles.many .tile-sub { margin-top: -5px; }
+  #tiles.many .avatar { width: clamp(60px, 9vh, 96px) !important; font-size: clamp(24px, 3.6vh, 38px) !important; }
   .tile-name { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 6px; }
   .tile-sub { font-size: 12.5px; color: var(--muted); margin-top: -8px; }
 
@@ -136,9 +138,9 @@
   .chip.live .i { color: var(--rose); }
   .glass-btn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(18,14,23,.72); backdrop-filter: blur(10px); }
   .glass-btn:hover { background: rgba(45,35,56,.9); }
-  .mini-people { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
+  .mini-people { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
   .mini { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px 0 4px; border-radius: 999px; background: rgba(18,14,23,.72); backdrop-filter: blur(10px); font-size: 13px; }
-  .mini .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; transition: box-shadow .12s; }
+  .mini .av { background: linear-gradient(135deg, #7b5cff, #b07cff); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; transition: box-shadow .12s; }
   .mini .av.speaking { box-shadow: 0 0 0 2px var(--green); }
   .mini .i { width: 14px; height: 14px; color: var(--red); }
 
@@ -173,6 +175,7 @@
   @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
   #volPanel h3 { margin: 0 0 4px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
   #volPanel p { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+  #volPanel { max-height: calc(100vh - 126px - var(--safe-b)); overflow-y: auto; }
   .vol { padding: 12px; border-radius: 14px; background: var(--surface2); margin-top: 10px; }
   .vol-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
   .vol-head span { display: flex; align-items: center; gap: 8px; }
@@ -224,7 +227,12 @@
   .tool { width: 42px; height: 46px; display: grid; place-items: center; flex: none; color: var(--muted); }
   .tool:hover, .tool.on { color: var(--text); }
   .tool.send { color: var(--rose); }
-  #msgInput:placeholder-shown ~ .send { display: none; }
+  #composer:not(.ready) .send { display: none; }
+  #drafts { flex: none; display: flex; gap: 10px; overflow-x: auto; padding: 10px 14px; }
+  .draft { position: relative; flex: none; }
+  .draft img { display: block; height: 84px; max-width: 160px; border-radius: 12px; object-fit: cover; }
+  .draft button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(18,14,23,.8); }
+  .draft button .i { width: 16px; height: 16px; }
   #stickers { position: absolute; z-index: 5; right: 12px; bottom: 70px; width: min(360px, calc(100% - 24px)); max-height: min(280px, calc(100% - 82px));
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow-y: auto; padding: 12px; border-radius: 18px;
     background: var(--surface); border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.5); animation: pop .16s ease-out; }
@@ -318,21 +326,21 @@
       <div class="logo"><svg class="i fill"><use href="#i-heart"/></svg></div>
       <h1>Concord</h1>
     </div>
-    <p class="sub">Vocês dois digitam o <b>mesmo código secreto</b>. Quem entrar primeiro espera o outro chegar.</p>
+    <p class="sub">Quem digita o <b>mesmo código</b> entra na mesma chamada.</p>
 
     <form id="joinForm" autocomplete="on">
       <div class="field">
-        <label>Quem é você?</label>
-        <div class="who" role="radiogroup">
-          <button type="button" class="who-opt" data-name="Richard" role="radio"><span class="who-av me">R</span>Richard</button>
-          <button type="button" class="who-opt" data-name="Gabriela" role="radio"><span class="who-av them">G</span>Gabriela</button>
+        <label for="nameInput">Seu nome</label>
+        <div class="input-wrap">
+          <svg class="i"><use href="#i-user"/></svg>
+          <input id="nameInput" type="text" maxlength="24" placeholder="Como vão te ver" autocomplete="nickname" enterkeyhint="next">
         </div>
       </div>
       <div class="field">
         <label for="codeInput">Código secreto da sala</label>
         <div class="input-wrap">
           <svg class="i"><use href="#i-lock"/></svg>
-          <input id="codeInput" type="password" maxlength="64" placeholder="Algo que só vocês sabem" autocomplete="off" enterkeyhint="go">
+          <input id="codeInput" type="password" maxlength="64" placeholder="Combinem um só" autocomplete="off" enterkeyhint="go">
           <button type="button" class="eye" id="eyeBtn" aria-label="Mostrar código"><svg class="i"><use href="#i-eye"/></svg></button>
         </div>
       </div>
@@ -377,12 +385,10 @@
         <div class="tile-name" id="meName">Você</div>
         <div class="tile-sub">você</div>
       </div>
-      <div class="tile">
-        <div id="themAvatar" class="avatar empty"><svg class="i" id="themEmptyIcon"><use href="#i-user"/></svg><span id="themInitial" class="hidden"></span>
-          <div id="themBadge" class="badge hidden"><svg class="i"><use href="#i-mic-off"/></svg></div>
-        </div>
-        <div class="tile-name" id="themName">Aguardando…</div>
-        <div class="tile-sub" id="themSub">ainda não entrou</div>
+      <div class="tile" id="emptyTile">
+        <div class="avatar empty"><svg class="i"><use href="#i-user"/></svg></div>
+        <div class="tile-name">Aguardando…</div>
+        <div class="tile-sub">ninguém mais entrou</div>
       </div>
     </div>
 
@@ -390,12 +396,11 @@
     <div id="screenWrap" class="hidden">
       <video id="screenVideo" autoplay playsinline muted></video>
       <div class="overlay-top">
-        <div class="chip live"><svg class="i"><use href="#i-cast"/></svg><span id="screenLabel">Tela</span></div>
+        <button class="chip live" id="screenChip"><svg class="i"><use href="#i-cast"/></svg><span id="screenLabel"></span></button>
         <button id="fsBtn" class="glass-btn" aria-label="Tela cheia" title="Tela cheia (F)"><svg class="i"><use href="#i-maximize"/></svg></button>
       </div>
-      <div class="mini-people">
-        <div class="mini"><div id="miniThem" class="av" style="background:linear-gradient(135deg,#ff6f91,#ff9a6b)"></div><span id="miniThemName"></span><svg id="miniThemMuted" class="i hidden"><use href="#i-mic-off"/></svg></div>
-        <div class="mini"><div id="miniMe" class="av" style="background:linear-gradient(135deg,#7b5cff,#b07cff)"></div><span>Você</span><svg id="miniMeMuted" class="i hidden"><use href="#i-mic-off"/></svg></div>
+      <div class="mini-people" id="miniPeople">
+        <div class="mini"><div id="miniMe" class="av"></div><span>Você</span><svg id="miniMeMuted" class="i hidden"><use href="#i-mic-off"/></svg></div>
       </div>
     </div>
 
@@ -427,6 +432,7 @@
   <section id="chat" class="hidden" aria-label="Chat">
     <div id="msgs" aria-live="polite"></div>
     <div id="stickers" class="hidden"></div>
+    <div id="drafts" class="hidden"></div>
     <form id="composer">
       <button type="button" class="tool" id="imgBtn" aria-label="Enviar imagem ou GIF" title="Imagem ou GIF"><svg class="i"><use href="#i-plus"/></svg></button>
       <textarea id="msgInput" rows="1" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem" enterkeyhint="send"></textarea>
@@ -444,15 +450,8 @@
 <div id="scrim" class="scrim hidden"></div>
 <div id="volPanel" class="hidden" role="dialog" aria-label="Volumes">
   <h3>O que eu escuto <button class="close-x" id="volClose" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button></h3>
-  <p>Só muda para você. A outra pessoa não é afetada.</p>
-  <div class="vol">
-    <div class="vol-head"><span><svg class="i"><use href="#i-mic"/></svg><span style="display:inline">Voz de <b id="volThemName">parceiro(a)</b></span></span></div>
-    <div class="vol-row">
-      <button id="muteVoiceBtn" class="mute-btn" aria-label="Mutar voz"><svg class="i"><use href="#i-volume"/></svg></button>
-      <input id="voiceVol" type="range" min="0" max="200" step="1" value="100" aria-label="Volume da voz">
-      <span id="voicePct" class="pct">100%</span>
-    </div>
-  </div>
+  <p>Só muda para você.</p>
+  <div id="volPeople"></div>
   <div class="vol">
     <div class="vol-head"><span><svg class="i"><use href="#i-tv"/></svg>Áudio da transmissão</span></div>
     <div class="vol-row">
@@ -474,13 +473,11 @@
 <div id="toasts"></div>
 <button id="unlockBtn" class="unlock hidden" onclick="this.classList.add('hidden')"><svg class="i"><use href="#i-volume-x"/></svg>Som pausado pelo navegador. Toque para ativar</button>
 
-<!-- Elemento de apoio para a voz (o som sai pelo Web Audio, que permite volume separado inclusive no iPhone) -->
-<audio id="voiceAudio" autoplay playsinline muted></audio>
-
 <script>
 (() => {
   // ---------------- Configuração ----------------
-  const PREFIX = 'nossachamada-v1-';
+  const PREFIX = 'concord-v2-';
+  const MAX_PEOPLE = 8; // cada um envia o próprio áudio a todos; acima disso pesa
   const PEER_OPTS = {
     config: {
       iceServers: [
@@ -508,29 +505,25 @@
   const initial = (n) => (n || '?').trim().charAt(0).toUpperCase() || '?';
 
   // ---------------- Estado ----------------
-  let peer = null, slot = null, otherId = null, roomKey = null;
-  let myName = 'Você', partnerName = null, partnerMic = true;
+  // Cada pessoa ocupa um lugar numerado da sala (0 a 7) e se conecta direto a todas as outras.
+  let peer = null, slot = null, roomKey = null;
+  let myName = 'Você';
+  const randomId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+  const uid = store.get('uid', null) || randomId(); // este aparelho
+  store.set('uid', uid);
+  const sid = randomId(); // esta visita
+  const peers = new Map(); // lugar -> pessoa
+  const lost = new Map();  // lugar -> quando a conexão caiu sem despedida
+  const people = () => [...peers.values()].filter(p => p.ready);
   let micStream = null, micOn = true;
-  let screenStream = null, screenOutCall = null, screenInCall = null;
-  let voiceCall = null, dataConn = null;
-  let retryTimer = null, connectedAt = null, wakeLock = null, connectedOnce = false;
-  let dataConnAt = 0, voiceAt = 0, voiceBadSince = null;
+  let screenStream = null, shown = null; // shown: de quem é a tela que estou vendo
+  let retryTimer = null, connectedAt = null, wakeLock = null;
 
-  // Áudio (Web Audio): volume independente para voz e transmissão, até 200%
-  let ctx = null, sfxGain, voiceGain, screenGain, remoteAnalyser, localAnalyser, voiceSrc = null, screenSrc = null;
+  // Áudio (Web Audio): volume independente por pessoa e para a transmissão, até 200%
+  let ctx = null, sfxGain, screenGain, localAnalyser, screenSrc = null;
 
   // ---------------- Entrada ----------------
-  const PEOPLE = ['Richard', 'Gabriela'];
-  let chosen = store.get('name', '');
-  const pick = (name) => {
-    chosen = name;
-    document.querySelectorAll('.who-opt').forEach(b => {
-      const on = b.dataset.name === name;
-      b.classList.toggle('sel', on); b.setAttribute('aria-checked', on);
-    });
-  };
-  document.querySelectorAll('.who-opt').forEach(b => b.onclick = () => { pick(b.dataset.name); showJoinError(''); });
-  if (PEOPLE.includes(chosen)) pick(chosen); else chosen = '';
+  $('nameInput').value = store.get('name', '');
   $('codeInput').value = store.get('code', '');
 
   const insecure = !window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia;
@@ -559,16 +552,15 @@
   }
 
   async function join() {
-    const name = chosen;
+    const name = $('nameInput').value.trim().slice(0, 24);
     const code = $('codeInput').value.trim();
-    if (!name) return showJoinError('Escolha quem é você: <b>Richard</b> ou <b>Gabriela</b>.');
+    if (!name) { $('nameInput').focus(); return showJoinError('Digite seu nome.'); }
     if (code.length < 4) { $('codeInput').focus(); return showJoinError('Use um código com pelo menos 4 caracteres.'); }
     if (insecure) return showJoinError('O microfone só funciona quando a página é aberta por um <b>link https</b>. Abra o link no Chrome ou Safari.');
     if (typeof Peer === 'undefined') return showJoinError('Não consegui carregar o sistema de conexão. Verifique a internet e recarregue a página.');
 
     store.set('name', name); store.set('code', code);
     myName = name;
-    partnerName = PEOPLE.find(p => p !== name);
     showJoinError('');
 
     // Precisa ser criado dentro do toque/clique (exigência do iPhone/Android)
@@ -608,7 +600,7 @@
 
     roomKey = await hash(code);
     enterCallUI();
-    register('a');
+    register(0);
     if (NATIVE) NATIVE.callStarted(micOn);
     openChat(!COMPACT.matches); // no computador o chat já começa aberto
     openChatRoom();
@@ -625,168 +617,176 @@
     $('meName').textContent = myName;
     $('meInitial').textContent = initial(myName);
     $('miniMe').textContent = initial(myName);
-    $('msgInput').placeholder = 'Conversar com ' + partnerName;
     if (!CAN_SHARE) {
       $('shareBtn').classList.add('hidden');
     }
     loadVolumes();
-    renderPartner(false);
+    updateRoom();
     meterLoop();
   }
 
   // ---------------- Conexão (PeerJS) ----------------
-  function register(mySlot) {
-    slot = mySlot;
-    const myId = PREFIX + roomKey + '-' + mySlot;
-    otherId = PREFIX + roomKey + '-' + (mySlot === 'a' ? 'b' : 'a');
+  const idOf = (n) => PREFIX + roomKey + '-' + n;
+  const slotOf = (id) => Number(id.slice(id.lastIndexOf('-') + 1));
+
+  function register(n) {
+    [...peers.values()].forEach(p => drop(p));
+    if (n >= MAX_PEOPLE) return setStatus('Sala cheia', 'err');
+    slot = n;
     setStatus('Conectando…', 'waiting');
+    const me = peer = new Peer(idOf(n), PEER_OPTS);
 
-    peer = new Peer(myId, PEER_OPTS);
+    me.on('open', () => { updateRoom(); dialAll(); });
 
-    peer.on('open', () => { setWaiting(); connectToPartner(); });
-
-    peer.on('error', (err) => {
-      if (err.type === 'unavailable-id') {
-        peer.destroy();
-        if (mySlot === 'a') register('b');
-        else setStatus('Sala cheia', 'err');
-        return;
-      }
+    me.on('error', (err) => {
+      if (peer !== me) return;
+      if (err.type === 'unavailable-id') { me.destroy(); return register(n + 1); }
       if (err.type === 'peer-unavailable') {
-        if (dataConn && !dataConn.open) { const c = dataConn; dataConn = null; try { c.close(); } catch {} }
-        if (voiceCall && !voiceCall.open) { const c = voiceCall; voiceCall = null; try { c.close(); } catch {} }
-        if (!dataConn) setWaiting();
+        const m = /-(\d)$/.exec(err.message.trim()), p = m && peers.get(+m[1]);
+        if (p && !p.conn.open) drop(p);
         return;
       }
       console.warn('Erro PeerJS:', err.type, err);
-      if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) setStatus('Reconectando…', 'waiting');
+      if (!people().length && ['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) setStatus('Reconectando…', 'waiting');
     });
 
-    peer.on('disconnected', () => {
+    me.on('disconnected', () => {
       clearTimeout(retryTimer);
-      retryTimer = setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000);
+      retryTimer = setTimeout(() => { if (peer === me && !me.destroyed && me.disconnected) me.reconnect(); }, 2000);
     });
 
-    peer.on('connection', (conn) => {
-      if (dataConn && slot === 'a') { conn.close(); return; }
-      if (dataConn) dataConn.close();
-      setupData(conn);
-    });
-
-    peer.on('call', (call) => {
-      const kind = call.metadata && call.metadata.kind;
-      if (kind === 'screen') return acceptScreenCall(call);
-      if (voiceCall && slot === 'a') { call.close(); return; }
-      if (voiceCall) voiceCall.close();
-      call.answer(micStream);
-      setupVoice(call);
-    });
-  }
-
-  function connectToPartner() {
-    if (!peer || peer.destroyed || peer.disconnected) return;
-    if (!dataConn) setupData(peer.connect(otherId, { reliable: true }));
-    if (voiceCall && !voiceCall.open && Date.now() - voiceAt > 12000) { const old = voiceCall; voiceCall = null; try { old.close(); } catch {} }
-    if (!voiceCall) setupVoice(peer.call(otherId, micStream, { metadata: { kind: 'voice' } }));
-  }
-
-  function setupData(conn) {
-    dataConn = conn;
-    dataConnAt = Date.now();
-    conn.on('open', () => {
-      if (dataConn !== conn) return;
-      send({ type: 'hello', name: myName, mic: micOn });
-      connectedAt = Date.now();
-      connectedOnce = true;
-      setStatus('Conectados', 'ok');
-      requestWakeLock();
-      if (screenStream) startScreenCall();
-      flushPending(conn);
-    });
-    conn.on('data', onMessage);
-    conn.on('close', () => { if (dataConn === conn) partnerLeft(); });
-    conn.on('error', () => { if (dataConn === conn) partnerLeft(); });
-  }
-
-  function setupVoice(call) {
-    voiceCall = call;
-    voiceAt = Date.now();
-    voiceBadSince = null;
-    call.on('stream', (stream) => { if (voiceCall === call) setVoiceStream(stream); });
-    call.on('close', () => { if (voiceCall === call) { voiceCall = null; setVoiceStream(null); } });
-    call.on('error', () => { if (voiceCall === call) voiceCall = null; });
-  }
-
-  function send(msg) { if (dataConn && dataConn.open) dataConn.send(msg); }
-
-  function onMessage(msg) {
-    if (!msg || typeof msg !== 'object') return;
-    switch (msg.type) {
-      case 'hello': {
-        partnerName = String(msg.name || 'Parceiro(a)').slice(0, 24);
-        partnerMic = !!msg.mic;
-        renderPartner(true);
-        toast(partnerName + ' entrou na chamada', 'heart');
-        play('join');
-        break;
+    me.on('connection', (conn) => {
+      const n = slotOf(conn.peer), old = peers.get(n), theirs = conn.metadata && conn.metadata.sid;
+      if (old) {
+        // Os dois ligaram ao mesmo tempo: vale a ligação de quem tem o lugar maior
+        if (old.dialed && slot > n && (!old.sid || old.sid === theirs)) { old.retry = true; conn.close(); return; }
+        drop(old, old.sid === theirs);
       }
-      case 'chat':
-        receiveChat(msg);
-        break;
-      case 'chat-ack':
-        markDelivered(msg.id);
-        break;
-      case 'mic':
-        partnerMic = !!msg.on;
-        renderPartner(true);
-        break;
-      case 'screen-off':
-        clearIncomingScreen();
-        break;
-      case 'bye':
-        partnerLeft();
-        break;
+      attach(n, conn, false);
+    });
+
+    me.on('call', (call) => {
+      const p = peers.get(slotOf(call.peer));
+      if (!p) return call.close();
+      if (call.metadata && call.metadata.kind === 'screen') return acceptScreenCall(p, call);
+      call.answer(micStream);
+      setupVoice(p, call);
+    });
+  }
+
+  function dial(n) {
+    if (!peer || !peer.open || n === slot || peers.has(n)) return;
+    const conn = peer.connect(idOf(n), { reliable: true, metadata: { sid } });
+    if (conn) attach(n, conn, true);
+  }
+  function dialAll() { for (let n = 0; n < MAX_PEOPLE; n++) dial(n); }
+
+  function attach(n, conn, dialed) {
+    const p = { slot: n, conn, dialed, at: Date.now(), ready: false, name: '', mic: true, speak: 0 };
+    peers.set(n, p);
+    const hello = () => sendTo(p, { type: 'hello', name: myName, uid, sid, mic: micOn });
+    if (conn.open) hello(); else conn.on('open', hello);
+    conn.on('data', (msg) => { if (peers.get(n) === p) onMessage(p, msg); });
+    conn.on('close', () => drop(p));
+    conn.on('error', () => drop(p));
+  }
+
+  function sendTo(p, msg) { if (p.conn.open) p.conn.send(msg); }
+  function send(msg) { people().forEach(p => sendTo(p, msg)); }
+
+  function onMessage(p, msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'hello') return welcome(p, msg);
+    if (!p.ready) return;
+    switch (msg.type) {
+      case 'chat': receiveChat(p, msg); break;
+      case 'chat-ack': markDelivered(p, msg.id); break;
+      case 'mic': p.mic = !!msg.on; renderPerson(p); break;
+      case 'screen-off': closeScreen(p); break;
+      case 'bye': drop(p, false, true); break;
     }
   }
 
-  function partnerLeft() {
-    const wasHere = !!dataConn && connectedAt;
-    dataConn = null;
-    if (voiceCall) { voiceCall.close(); voiceCall = null; }
-    if (screenOutCall) { screenOutCall.close(); screenOutCall = null; }
-    clearIncomingScreen();
-    setVoiceStream(null);
-    connectedAt = null;
-    renderPartner(false);
-    if (wasHere && partnerName) { toast(partnerName + ' saiu da chamada', 'info'); play('leave'); }
-    setWaiting();
-    releaseWakeLock();
+  function welcome(p, msg) {
+    if (p.ready) return;
+    p.ready = true;
+    p.name = String(msg.name || '').trim().slice(0, 24) || 'Sem nome';
+    p.uid = String(msg.uid || '').slice(0, 40) || p.name;
+    p.sid = msg.sid;
+    p.mic = !!msg.mic;
+    lost.delete(p.slot);
+    if (!connectedAt) { connectedAt = Date.now(); requestWakeLock(); }
+    addPerson(p);
+    updateRoom();
+    toast(p.name + ' entrou na chamada', 'heart');
+    play('join');
+    if (slot < p.slot) callVoice(p); // só um dos lados liga, para não duplicar
+    if (screenStream) callScreen(p);
+    syncChat(p);
   }
 
-  function setWaiting() {
-    setStatus('Aguardando ' + (partnerName || 'conexão') + '…', 'waiting');
+  // Tira a pessoa da chamada. "quiet": está só trocando de conexão. "bye": saiu por vontade própria.
+  function drop(p, quiet, bye) {
+    if (peers.get(p.slot) !== p) return;
+    peers.delete(p.slot);
+    if ((p.ready && !bye) || p.retry) lost.set(p.slot, Date.now());
+    closeScreen(p);
+    setVoiceStream(p, null);
+    [p.conn, p.voice, p.screenOut].forEach(c => { try { if (c) c.close(); } catch {} });
+    if (!p.ready) return;
+    p.tile.remove(); p.mini.remove();
+    if (!quiet) { toast(p.name + ' saiu da chamada', 'info'); play('leave'); }
+    if (!people().length) { connectedAt = null; releaseWakeLock(); }
+    updateRoom();
   }
 
-  function renderPartner(online) {
-    const av = $('themAvatar');
-    const name = partnerName || 'Aguardando…';
-    $('themName').textContent = name;
-    $('themSub').textContent = online ? (partnerMic ? 'na chamada' : 'microfone mutado') : (connectedOnce ? 'saiu da chamada' : 'ainda não entrou');
-    $('volThemName').textContent = partnerName || 'parceiro(a)';
-    $('miniThemName').textContent = partnerName || '';
-    $('miniThem').textContent = initial(partnerName);
-    if (online) {
-      av.className = 'avatar them';
-      $('themEmptyIcon').classList.add('hidden');
-      $('themInitial').classList.remove('hidden');
-      $('themInitial').textContent = initial(partnerName);
-    } else {
-      av.className = 'avatar empty';
-      $('themEmptyIcon').classList.remove('hidden');
-      $('themInitial').classList.add('hidden');
-    }
-    $('themBadge').classList.toggle('hidden', !online || partnerMic);
-    $('miniThemMuted').classList.toggle('hidden', partnerMic);
+  // ---------------- Voz ----------------
+  function callVoice(p) { setupVoice(p, peer.call(idOf(p.slot), micStream, { metadata: { kind: 'voice' } })); }
+
+  function setupVoice(p, call) {
+    const old = p.voice;
+    p.voice = call; p.voiceAt = Date.now(); p.badSince = null;
+    if (old) try { old.close(); } catch {}
+    if (!call) return;
+    call.on('stream', (stream) => { if (p.voice === call) setVoiceStream(p, stream); });
+    call.on('close', () => { if (p.voice === call) { p.voice = null; setVoiceStream(p, null); } });
+    call.on('error', () => { if (p.voice === call) p.voice = null; });
+  }
+
+  // ---------------- Pessoas na tela ----------------
+  // A mesma pessoa tem a mesma cor em todos os aparelhos
+  const tone = (name) => 'tone' + [...name].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % 6;
+
+  function addPerson(p) {
+    p.tile = document.createElement('div');
+    p.tile.className = 'tile';
+    p.tile.innerHTML = '<div class="avatar"><span></span><div class="badge"><svg class="i"><use href="#i-mic-off"/></svg></div></div><div class="tile-name"></div><div class="tile-sub"></div>';
+    p.mini = document.createElement('div');
+    p.mini.className = 'mini';
+    p.mini.innerHTML = '<div class="av"></div><span></span><svg class="i"><use href="#i-mic-off"/></svg>';
+    p.avatar = p.tile.querySelector('.avatar');
+    p.miniAv = p.mini.querySelector('.av');
+    p.avatar.classList.add(tone(p.name)); p.miniAv.classList.add(tone(p.name));
+    p.avatar.querySelector('span').textContent = p.miniAv.textContent = initial(p.name);
+    p.tile.querySelector('.tile-name').textContent = p.mini.querySelector('span').textContent = p.name;
+    $('tiles').append(p.tile);
+    $('miniPeople').append(p.mini);
+    renderPerson(p);
+  }
+
+  function renderPerson(p) {
+    p.tile.querySelector('.tile-sub').textContent = p.mic ? 'na chamada' : 'microfone mutado';
+    p.tile.querySelector('.badge').classList.toggle('hidden', p.mic);
+    p.mini.querySelector('.i').classList.toggle('hidden', p.mic);
+  }
+
+  function updateRoom() {
+    const n = people().length;
+    if (n) setStatus((n + 1) + ' na chamada', 'ok');
+    else setStatus('Aguardando…', 'waiting');
+    $('emptyTile').classList.toggle('hidden', n > 0);
+    $('tiles').classList.toggle('many', n >= 3);
+    renderVolPeople();
   }
 
   function setStatus(text, kind) {
@@ -798,24 +798,22 @@
   // ---------------- Vigia da conexão ----------------
   // Reconecta sozinho se a internet oscilar ou se o áudio cair.
   setInterval(() => {
-    if (!peer || peer.destroyed || peer.disconnected || !peer.open) return;
+    if (!peer || peer.destroyed || !peer.open) return;
     const now = Date.now();
-    if (dataConn && !dataConn.open && now - dataConnAt > 12000) { const c = dataConn; dataConn = null; try { c.close(); } catch {} }
-    if (!dataConn) { connectToPartner(); return; }
-    if (!dataConn.open || slot !== 'a') return; // só o lugar "a" refaz a voz, para não duplicar
-    const pc = voiceCall && voiceCall.peerConnection;
-    const st = pc ? pc.iceConnectionState : '';
-    if (st === 'disconnected') voiceBadSince = voiceBadSince || now; else voiceBadSince = null;
-    const stuck = voiceCall && !voiceCall.open && now - voiceAt > 12000;
-    const bad = !voiceCall || st === 'failed' || st === 'closed' || stuck || (voiceBadSince && now - voiceBadSince > 5000);
-    if (bad) restartVoice();
+    for (const p of [...peers.values()]) {
+      if (!p.conn.open) { if (now - p.at > 12000) drop(p); continue; }
+      if (!p.ready || slot > p.slot) continue;
+      const pc = p.voice && p.voice.peerConnection, st = pc ? pc.iceConnectionState : '';
+      p.badSince = st === 'disconnected' ? p.badSince || now : null;
+      if (!p.voice || st === 'failed' || st === 'closed' || (!p.voice.open && now - p.voiceAt > 12000) || (p.badSince && now - p.badSince > 5000)) callVoice(p);
+    }
+    for (const [n, at] of lost) {
+      if (now - at > 60000) lost.delete(n);
+      else if (slot > n) dial(n);
+    }
   }, 4000);
-
-  function restartVoice() {
-    if (voiceCall) { const old = voiceCall; voiceCall = null; try { old.close(); } catch {} }
-    toast('Reconectando o áudio…', 'info');
-    setupVoice(peer.call(otherId, micStream, { metadata: { kind: 'voice' } }));
-  }
+  // Procura quem ficou de fora; só liga para lugares menores, para os dois não ligarem juntos
+  setInterval(() => { for (let n = 0; n < slot; n++) dial(n); }, 15000);
 
   // Se o microfone cair (fone desconectado, troca de aparelho), pega de novo e troca na chamada
   function watchMic() { micStream.getAudioTracks().forEach(t => t.addEventListener('ended', reacquireMic)); }
@@ -827,9 +825,11 @@
       watchMic();
       localAnalyser = ctx.createAnalyser(); localAnalyser.fftSize = 512;
       ctx.createMediaStreamSource(s).connect(localAnalyser);
-      const pc = voiceCall && voiceCall.peerConnection;
-      const sender = pc && pc.getSenders().find(x => !x.track || x.track.kind === 'audio');
-      if (sender) await sender.replaceTrack(s.getAudioTracks()[0]);
+      for (const p of people()) {
+        const pc = p.voice && p.voice.peerConnection;
+        const sender = pc && pc.getSenders().find(x => !x.track || x.track.kind === 'audio');
+        if (sender) await sender.replaceTrack(s.getAudioTracks()[0]);
+      }
       toast('Microfone reconectado', 'mic');
     } catch { toast('Seu microfone foi desconectado', 'alert', 'warn', 6000); }
   }
@@ -846,10 +846,8 @@
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       ctx = new AC();
-      voiceGain = ctx.createGain(); voiceGain.connect(ctx.destination);
       screenGain = ctx.createGain(); screenGain.connect(ctx.destination);
       sfxGain = ctx.createGain(); sfxGain.connect(ctx.destination);
-      remoteAnalyser = ctx.createAnalyser(); remoteAnalyser.fftSize = 512;
     }
     if (ctx.state !== 'running') ctx.resume().catch(() => {});
     ctx.onstatechange = updateUnlock;
@@ -865,15 +863,18 @@
     if (document.visibilityState === 'visible') { if (ctx) ctx.resume().catch(() => {}); if (connectedAt) requestWakeLock(); }
   });
 
-  function setVoiceStream(stream) {
-    if (voiceSrc) { try { voiceSrc.disconnect(); } catch {} voiceSrc = null; }
-    const a = $('voiceAudio');
-    a.srcObject = stream || null;
+  function setVoiceStream(p, stream) {
+    if (p.src) { p.src.disconnect(); p.gain.disconnect(); p.src = p.gain = p.analyser = null; }
+    if (p.audio) { p.audio.srcObject = null; p.audio = null; }
     if (!stream || !stream.getAudioTracks().length) return;
-    a.play().catch(() => {}); // necessário no Chrome para o Web Audio receber o som
-    voiceSrc = ctx.createMediaStreamSource(stream);
-    voiceSrc.connect(voiceGain);
-    voiceSrc.connect(remoteAnalyser);
+    // O som sai pelo Web Audio (volume separado inclusive no iPhone), mas o Chrome só o entrega se houver um <audio> tocando
+    p.audio = new Audio(); p.audio.muted = true; p.audio.srcObject = stream; p.audio.play().catch(() => {});
+    p.src = ctx.createMediaStreamSource(stream);
+    p.gain = ctx.createGain();
+    p.analyser = ctx.createAnalyser(); p.analyser.fftSize = 512;
+    p.src.connect(p.gain).connect(ctx.destination);
+    p.src.connect(p.analyser);
+    applyVolumes();
   }
 
   function setScreenAudio(stream) {
@@ -892,16 +893,16 @@
     return Math.sqrt(sum / d.length);
   }
 
-  let meSpeak = 0, themSpeak = 0;
+  let meSpeak = 0;
   function meterLoop() {
-    const me = micOn ? level(localAnalyser) : 0;
-    const them = voiceSrc && !vol.voiceMuted ? level(remoteAnalyser) : 0;
-    meSpeak = me > 0.035 ? 8 : Math.max(0, meSpeak - 1);
-    themSpeak = them > 0.03 ? 8 : Math.max(0, themSpeak - 1);
+    meSpeak = micOn && level(localAnalyser) > 0.035 ? 8 : Math.max(0, meSpeak - 1);
     $('meAvatar').classList.toggle('speaking', meSpeak > 0);
     $('miniMe').classList.toggle('speaking', meSpeak > 0);
-    $('themAvatar').classList.toggle('speaking', themSpeak > 0 && !!dataConn);
-    $('miniThem').classList.toggle('speaking', themSpeak > 0);
+    for (const p of people()) {
+      p.speak = !personVol(p).off && level(p.analyser) > 0.03 ? 8 : Math.max(0, p.speak - 1);
+      p.avatar.classList.toggle('speaking', p.speak > 0);
+      p.miniAv.classList.toggle('speaking', p.speak > 0);
+    }
     requestAnimationFrame(meterLoop);
   }
 
@@ -934,7 +935,7 @@
         video: { frameRate: { ideal: 30, max: 60 } },
         audio: {
           echoCancellation: false, noiseSuppression: false, autoGainControl: false,
-          // Remove do áudio capturado o som que sai desta página (a voz dela)
+          // Remove do áudio capturado o som que sai desta página (as vozes)
           restrictOwnAudio: true,
           suppressLocalAudioPlayback: false,
         },
@@ -955,21 +956,20 @@
     const surface = vt && vt.getSettings ? vt.getSettings().displaySurface : '';
     const filtered = at && at.getSettings ? at.getSettings().restrictOwnAudio === true : false;
     if (!at)
-      toast('Transmitindo sem áudio. Para ela ouvir o som, pare e marque “Compartilhar áudio”.', 'alert', 'warn', 7000);
+      toast('Transmitindo sem áudio. Para ouvirem o som, pare e marque “Compartilhar áudio”.', 'alert', 'warn', 7000);
     else if (surface !== 'browser' && !filtered)
-      toast('Seu navegador não conseguiu tirar a voz de ' + (partnerName || 'parceiro(a)') + ' do áudio da tela, então ela pode se ouvir. Para evitar, compartilhe uma ABA com “Compartilhar áudio da guia” ou atualize o Chrome.', 'alert', 'warn', 12000);
+      toast('Seu navegador não conseguiu tirar as vozes do áudio da tela, então as pessoas podem se ouvir. Para evitar, compartilhe uma ABA com “Compartilhar áudio da guia” ou atualize o Chrome.', 'alert', 'warn', 12000);
     else toast('Transmitindo tela com áudio', 'check');
-    startScreenCall();
+    people().forEach(callScreen);
   }
 
-  function startScreenCall() {
-    if (!screenStream || !dataConn || !dataConn.open) return;
-    if (screenOutCall) screenOutCall.close();
-    const call = peer.call(otherId, screenStream, { metadata: { kind: 'screen' }, sdpTransform: stereoSdp });
-    screenOutCall = call;
+  function callScreen(p) {
+    if (p.screenOut) p.screenOut.close();
+    const call = p.screenOut = peer.call(idOf(p.slot), screenStream, { metadata: { kind: 'screen' }, sdpTransform: stereoSdp });
+    if (!call) return;
     call.on('stream', () => boostBitrate(call));
-    setTimeout(() => boostBitrate(call), 2500);
-    call.on('close', () => { if (screenOutCall === call) screenOutCall = null; });
+    setTimeout(() => people().forEach(x => x.screenOut && boostBitrate(x.screenOut)), 2500);
+    call.on('close', () => { if (p.screenOut === call) p.screenOut = null; });
   }
 
   async function boostBitrate(call) {
@@ -979,7 +979,7 @@
         if (!sender.track) continue;
         const p = sender.getParameters();
         if (!p.encodings || !p.encodings.length) p.encodings = [{}];
-        if (sender.track.kind === 'video') { p.encodings[0].maxBitrate = SCREEN_BITRATE; p.degradationPreference = 'maintain-framerate'; }
+        if (sender.track.kind === 'video') { p.encodings[0].maxBitrate = Math.min(SCREEN_BITRATE, 2 * SCREEN_BITRATE / people().length); p.degradationPreference = 'maintain-framerate'; }
         else p.encodings[0].maxBitrate = 256000;
         await sender.setParameters(p).catch(() => {});
       }
@@ -990,7 +990,7 @@
     if (!screenStream) return;
     screenStream.getTracks().forEach(t => t.stop());
     screenStream = null;
-    if (screenOutCall) { screenOutCall.close(); screenOutCall = null; }
+    people().forEach(p => { if (p.screenOut) { p.screenOut.close(); p.screenOut = null; } });
     send({ type: 'screen-off' });
     $('localPreview').srcObject = null;
     $('myShare').classList.add('hidden');
@@ -999,36 +999,46 @@
     $('shareBtn').querySelector('.lbl').textContent = 'Compartilhar';
   }
 
-  function acceptScreenCall(call) {
-    if (screenInCall) screenInCall.close();
-    screenInCall = call;
+  function acceptScreenCall(p, call) {
+    closeScreen(p);
+    p.screenIn = call;
     call.answer(undefined, { sdpTransform: stereoSdp });
-    let announced = false;
     call.on('stream', (stream) => {
-      if (screenInCall !== call) return;
-      const v = $('screenVideo');
-      if (v.srcObject !== stream) v.srcObject = stream;
-      v.muted = true;
-      v.play().catch(() => {});
-      setScreenAudio(stream);
-      $('screenWrap').classList.remove('hidden');
-      $('tiles').classList.add('hidden');
-      $('call').classList.add('watching');
-      $('screenLabel').textContent = 'Tela de ' + (partnerName || 'parceiro(a)');
-      if (!announced) { announced = true; toast((partnerName || 'A outra pessoa') + ' começou a transmitir', 'cast'); play('screen'); }
+      if (p.screenIn !== call || p.screen === stream) return;
+      p.screen = stream;
+      toast(p.name + ' começou a transmitir', 'cast'); play('screen');
+      showScreen(shown || p);
     });
-    call.on('close', () => { if (screenInCall === call) clearIncomingScreen(); });
+    call.on('close', () => { if (p.screenIn === call) closeScreen(p); });
   }
 
-  function clearIncomingScreen() {
-    if (screenInCall) { const c = screenInCall; screenInCall = null; c.close(); }
-    setScreenAudio(null);
-    $('screenVideo').srcObject = null;
-    $('screenWrap').classList.add('hidden');
-    $('tiles').classList.remove('hidden');
-    $('call').classList.remove('watching');
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  function closeScreen(p) {
+    const c = p.screenIn;
+    p.screenIn = p.screen = null;
+    if (c) c.close();
+    showScreen(shown === p ? null : shown);
   }
+
+  // Mostra uma tela por vez; com mais de uma, o rótulo alterna
+  function showScreen(p) {
+    const all = people().filter(x => x.screen);
+    if (!p && all.length) p = all[0];
+    $('screenLabel').textContent = p ? 'Tela de ' + p.name + (all.length > 1 ? ` (${all.indexOf(p) + 1}/${all.length})` : '') : '';
+    if (p === shown && (!p || $('screenVideo').srcObject === p.screen)) return;
+    shown = p;
+    const v = $('screenVideo');
+    v.srcObject = p ? p.screen : null;
+    if (p) { v.muted = true; v.play().catch(() => {}); }
+    setScreenAudio(p ? p.screen : null);
+    $('screenWrap').classList.toggle('hidden', !p);
+    $('tiles').classList.toggle('hidden', !!p);
+    $('call').classList.toggle('watching', !!p);
+    if (!p && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  $('screenChip').onclick = () => {
+    const all = people().filter(x => x.screen);
+    if (all.length > 1) showScreen(all[(all.indexOf(shown) + 1) % all.length]);
+  };
 
   // Tela cheia (no iPhone usa o modo de vídeo nativo)
   function toggleFullscreen() {
@@ -1046,11 +1056,36 @@
   });
 
   // ---------------- Volumes ----------------
-  const vol = { voice: 100, screen: 100, sfx: 100, voiceMuted: false, screenMuted: false, sfxMuted: false };
+  const vol = { people: {}, screen: 100, sfx: 100, screenMuted: false, sfxMuted: false };
+
+  const personVol = (p) => vol.people[p.uid] || { v: 100, off: false };
+  const anyMuted = () => vol.screenMuted || people().some(p => personVol(p).off);
+
+  function renderVolPeople() {
+    $('volPeople').replaceChildren(...people().map(p => {
+      const el = document.createElement('div');
+      el.className = 'vol';
+      el.innerHTML = '<div class="vol-head"><span><svg class="i"><use href="#i-mic"/></svg><b></b></span></div><div class="vol-row"><button class="mute-btn"><svg class="i"><use/></svg></button><input type="range" min="0" max="200"><span class="pct"></span></div>';
+      const range = el.querySelector('input'), btn = el.querySelector('button');
+      el.querySelector('b').textContent = p.name;
+      range.setAttribute('aria-label', 'Volume de ' + p.name); btn.setAttribute('aria-label', 'Mutar ' + p.name);
+      const paint = () => {
+        const { v, off } = personVol(p);
+        range.value = v; range.disabled = off; paintRange(range);
+        btn.classList.toggle('off', off); useIcon(btn, off ? 'volume-x' : 'volume');
+        el.querySelector('.pct').textContent = v + '%';
+      };
+      const change = (part) => { vol.people[p.uid] = { ...personVol(p), ...part }; paint(); applyVolumes(); };
+      range.oninput = () => change({ v: +range.value });
+      btn.onclick = () => change({ off: !personVol(p).off });
+      paint();
+      return el;
+    }));
+    if (ctx) applyVolumes();
+  }
 
   function loadVolumes() {
     Object.assign(vol, store.get('vol', {}));
-    $('voiceVol').value = vol.voice;
     $('screenVol').value = vol.screen;
     $('sfxVol').value = vol.sfx;
     applyVolumes();
@@ -1060,39 +1095,33 @@
 
   function applyVolumes() {
     if (ctx) {
-      voiceGain.gain.setTargetAtTime(vol.voiceMuted ? 0 : vol.voice / 100, ctx.currentTime, 0.02);
+      people().forEach(p => { const v = personVol(p); if (p.gain) p.gain.gain.setTargetAtTime(v.off ? 0 : v.v / 100, ctx.currentTime, 0.02); });
       screenGain.gain.setTargetAtTime(vol.screenMuted ? 0 : vol.screen / 100, ctx.currentTime, 0.02);
       sfxGain.gain.setTargetAtTime(vol.sfxMuted ? 0 : vol.sfx / 100, ctx.currentTime, 0.02);
     }
-    $('voicePct').textContent = vol.voice + '%';
     $('screenPct').textContent = vol.screen + '%';
     $('sfxPct').textContent = vol.sfx + '%';
-    paintRange($('voiceVol')); paintRange($('screenVol')); paintRange($('sfxVol'));
-    $('voiceVol').disabled = vol.voiceMuted;
+    paintRange($('screenVol')); paintRange($('sfxVol'));
     $('screenVol').disabled = vol.screenMuted;
     $('sfxVol').disabled = vol.sfxMuted;
     $('muteSfxBtn').classList.toggle('off', vol.sfxMuted);
     useIcon($('muteSfxBtn'), vol.sfxMuted ? 'volume-x' : 'volume');
-    $('muteVoiceBtn').classList.toggle('off', vol.voiceMuted);
     $('muteScreenBtn').classList.toggle('off', vol.screenMuted);
-    useIcon($('muteVoiceBtn'), vol.voiceMuted ? 'volume-x' : 'volume');
     useIcon($('muteScreenBtn'), vol.screenMuted ? 'volume-x' : 'volume');
-    $('volBtn').classList.toggle('off', vol.voiceMuted || vol.screenMuted);
+    $('volBtn').classList.toggle('off', anyMuted());
     store.set('vol', vol);
   }
 
-  $('voiceVol').oninput = (e) => { vol.voice = +e.target.value; applyVolumes(); };
   $('screenVol').oninput = (e) => { vol.screen = +e.target.value; applyVolumes(); };
   $('sfxVol').oninput = (e) => { vol.sfx = +e.target.value; applyVolumes(); };
   $('sfxVol').onchange = () => play('message');
   $('muteSfxBtn').onclick = () => { vol.sfxMuted = !vol.sfxMuted; applyVolumes(); };
-  $('muteVoiceBtn').onclick = () => { vol.voiceMuted = !vol.voiceMuted; applyVolumes(); };
   $('muteScreenBtn').onclick = () => { vol.screenMuted = !vol.screenMuted; applyVolumes(); };
 
   const openVol = (open) => {
     $('volPanel').classList.toggle('hidden', !open);
     $('scrim').classList.toggle('hidden', !open);
-    $('volBtn').classList.toggle('on', open && !(vol.voiceMuted || vol.screenMuted));
+    $('volBtn').classList.toggle('on', open && !anyMuted());
   };
   $('volBtn').onclick = () => openVol($('volPanel').classList.contains('hidden'));
   $('volClose').onclick = () => openVol(false);
@@ -1174,12 +1203,12 @@
   }
 
   // ---------------- Chat ----------------
-  // Vai direto de um aparelho ao outro. O histórico fica só neles (IndexedDB);
-  // o que for escrito com a outra pessoa fora é entregue quando ela entrar.
+  // Vai direto de um aparelho aos outros. O histórico fica só neles (IndexedDB);
+  // quem já esteve na sala recebe, ao voltar, o que foi escrito enquanto esteve fora.
   const IMG_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
   const MAX_BYTES = 10 * 1024 * 1024;
   const EMOJI_STICKERS = ['❤️', '😘', '🥰', '😂', '😭', '😡', '👍'];
-  const pending = new Map(); // id -> mensagem ainda não confirmada
+  const own = new Map(); // id -> mensagem minha (acks: quem já recebeu)
   const known = new Set();
   let unread = 0;
 
@@ -1198,7 +1227,6 @@
     return new Promise((ok, fail) => { tx.oncomplete = () => ok(q.result); tx.onerror = tx.onabort = () => fail(tx.error); });
   }
   const saveMsg = (m) => dbDo('msgs', 'readwrite', s => s.put(m)).catch(() => {});
-  const newId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 
   async function openChatRoom() {
     let list = [];
@@ -1210,40 +1238,45 @@
       known.add(m.id);
       $('msgs').insertBefore(renderMsg(m), first);
       groupMsg(document.getElementById('m-' + m.id));
-      if (m.from === myName && !m.ok) { pending.set(m.id, m); transmit(m); }
+      if (isMine(m)) { m.acks = m.acks || (m.ok ? [''] : []); own.set(m.id, m); }
     }
     if (first) groupMsg(first);
     scrollChat(true);
+    people().forEach(syncChat);
   }
 
-  function transmit(m) {
-    send({ type: 'chat', id: m.id, kind: m.kind, text: m.text, data: m.data, mime: m.mime, at: m.at });
+  const isMine = (m) => m.uid ? m.uid === uid : m.from === myName;
+  const transmit = (p, m) => sendTo(p, { type: 'chat', id: m.id, kind: m.kind, text: m.text, data: m.data, mime: m.mime, at: m.at });
+
+  // Quem chega pela primeira vez não recebe a conversa antiga, só o que ninguém recebeu ainda
+  function syncChat(p) {
+    const seen = store.get('seen_' + roomKey, {});
+    if (!seen[p.uid]) { seen[p.uid] = Date.now(); store.set('seen_' + roomKey, seen); }
+    for (const m of own.values()) if (!m.acks.includes(p.uid) && (!m.acks.length || m.at > seen[p.uid])) transmit(p, m);
   }
-  function flushPending(conn) { if (dataConn === conn) pending.forEach(transmit); }
 
   function sendChat(part) {
-    const m = { id: newId(), room: roomKey, from: myName, at: Date.now(), ok: false, ...part };
-    known.add(m.id); pending.set(m.id, m);
+    const m = { id: randomId(), room: roomKey, from: myName, uid, at: Date.now(), ok: false, acks: [], ...part };
+    known.add(m.id); own.set(m.id, m);
     groupMsg($('msgs').appendChild(renderMsg(m)));
     scrollChat(true);
-    saveMsg(m); transmit(m);
+    saveMsg(m); people().forEach(p => transmit(p, m));
     play('sent');
   }
 
-  function markDelivered(id) {
-    const m = pending.get(id);
-    if (!m) return;
-    pending.delete(id);
-    m.ok = true; saveMsg(m);
+  function markDelivered(p, id) {
+    const m = own.get(id);
+    if (!m || m.acks.includes(p.uid)) return;
+    m.acks.push(p.uid); m.ok = true; saveMsg(m);
     const el = document.getElementById('m-' + id);
     if (el) el.classList.remove('pending');
   }
 
-  async function receiveChat(raw) {
+  async function receiveChat(p, raw) {
     const id = String(raw.id || '').slice(0, 40);
     if (!id) return;
-    if (known.has(id)) return send({ type: 'chat-ack', id }); // reenvio: a confirmação se perdeu
-    const m = { id, room: roomKey, from: partnerName, at: Math.min(Number(raw.at) || Date.now(), Date.now()), ok: true, kind: raw.kind };
+    if (known.has(id)) return sendTo(p, { type: 'chat-ack', id }); // reenvio: a confirmação se perdeu
+    const m = { id, room: roomKey, from: p.name, uid: p.uid, at: Math.min(Number(raw.at) || Date.now(), Date.now()), ok: true, kind: raw.kind };
     if (m.kind === 'text' || m.kind === 'emoji') m.text = String(raw.text || '').slice(0, 4000);
     else if (m.kind === 'image' || m.kind === 'sticker') {
       const size = raw.data && raw.data.byteLength;
@@ -1254,7 +1287,7 @@
     groupMsg($('msgs').appendChild(renderMsg(m)));
     scrollChat();
     await saveMsg(m);
-    send({ type: 'chat-ack', id });
+    sendTo(p, { type: 'chat-ack', id });
     play('message');
     if (document.hidden || $('chat').classList.contains('hidden')) setUnread(unread + 1);
   }
@@ -1274,9 +1307,9 @@
   function renderMsg(m) {
     const el = document.createElement('div'), d = new Date(m.at);
     el.id = 'm-' + m.id;
-    el.className = 'msg' + (m.from === myName ? ' mine' : '') + (m.ok ? '' : ' pending');
-    el.dataset.from = m.from; el.dataset.at = m.at;
-    const av = document.createElement('div'); av.className = 'av'; av.textContent = initial(m.from);
+    el.className = 'msg' + (isMine(m) ? ' mine' : '') + (m.ok ? '' : ' pending');
+    el.dataset.from = m.uid || m.from; el.dataset.at = m.at;
+    const av = document.createElement('div'); av.className = 'av' + (isMine(m) ? '' : ' ' + tone(m.from)); av.textContent = initial(m.from);
     const line = document.createElement('div'); line.className = 'who-line';
     const who = document.createElement('b'); who.textContent = m.from;
     const t = document.createElement('time'); t.textContent = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -1326,7 +1359,7 @@
   $('chatClose').onclick = () => openChat(false);
 
   const fitInput = () => { const t = $('msgInput'); t.style.height = ''; t.style.height = Math.max(44, t.scrollHeight) + 'px'; };
-  $('msgInput').oninput = fitInput;
+  $('msgInput').oninput = () => { fitInput(); updateComposer(); };
   $('msgInput').onkeydown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit(); }
     else if (e.key === 'Escape') goBack();
@@ -1334,9 +1367,9 @@
   $('composer').onsubmit = (e) => {
     e.preventDefault();
     const text = $('msgInput').value.trim();
-    if (!text) return;
-    sendChat({ kind: 'text', text });
-    $('msgInput').value = ''; fitInput();
+    drafts.splice(0).forEach(d => { URL.revokeObjectURL(d.url); sendChat({ kind: 'image', data: d.data, mime: d.mime }); });
+    if (text) sendChat({ kind: 'text', text });
+    $('msgInput').value = ''; fitInput(); drawDrafts();
   };
 
   // GIF segue intacto (para não perder a animação); foto é reduzida
@@ -1362,14 +1395,39 @@
       catch (e) { toast(e.name === 'Error' ? e.message : 'Não consegui abrir essa imagem', 'alert', 'warn'); }
     }
   }
+
+  // Imagem anexada, colada ou arrastada espera aqui até você enviar
+  const drafts = [];
+  const updateComposer = () => $('composer').classList.toggle('ready', !!drafts.length || !!$('msgInput').value.trim());
+  async function addDrafts(files) {
+    for (const f of files) {
+      try { const d = await packImage(f, 1600); drafts.push({ ...d, url: blobUrl(d) }); drawDrafts(); }
+      catch (e) { toast(e.name === 'Error' ? e.message : 'Não consegui abrir essa imagem', 'alert', 'warn'); }
+    }
+    if (!IS_MOBILE) $('msgInput').focus();
+  }
+  function drawDrafts() {
+    $('drafts').replaceChildren(...drafts.map(d => {
+      const el = document.createElement('div'), img = document.createElement('img'), x = document.createElement('button');
+      el.className = 'draft'; img.src = d.url; img.alt = 'Imagem a enviar';
+      x.type = 'button'; x.setAttribute('aria-label', 'Remover imagem');
+      x.innerHTML = '<svg class="i"><use href="#i-x"/></svg>';
+      x.onclick = () => { drafts.splice(drafts.indexOf(d), 1); URL.revokeObjectURL(d.url); drawDrafts(); };
+      el.append(img, x);
+      return el;
+    }));
+    $('drafts').classList.toggle('hidden', !drafts.length);
+    updateComposer();
+  }
+
   $('imgBtn').onclick = () => $('imgFile').click();
-  $('imgFile').onchange = async (e) => { const f = [...e.target.files]; e.target.value = ''; await sendFiles(f); };
+  $('imgFile').onchange = async (e) => { const f = [...e.target.files]; e.target.value = ''; await addDrafts(f); };
   $('msgInput').onpaste = (e) => {
     const f = [...e.clipboardData.files].filter(x => x.type.startsWith('image/'));
-    if (f.length) { e.preventDefault(); sendFiles(f); }
+    if (f.length) { e.preventDefault(); addDrafts(f); }
   };
   $('chat').ondragover = (e) => e.preventDefault();
-  $('chat').ondrop = (e) => { e.preventDefault(); sendFiles([...e.dataTransfer.files]); };
+  $('chat').ondrop = (e) => { e.preventDefault(); addDrafts([...e.dataTransfer.files]); };
 
   // ---------------- Figurinhas ----------------
   async function openStickers(open) {
@@ -1452,7 +1510,7 @@
   // Saiu versão nova no site: recarrega sozinho. Durante a chamada espera; ao sair, a página já recarrega.
   const loadedAt = Date.parse(document.lastModified);
   async function checkUpdate() {
-    const idle = () => $('call').classList.contains('hidden') && !$('joinBtn').disabled && document.activeElement !== $('codeInput');
+    const idle = () => $('call').classList.contains('hidden') && !$('joinBtn').disabled && !/^(codeInput|nameInput)$/.test(document.activeElement.id);
     if (!idle()) return;
     try {
       const url = location.pathname;
