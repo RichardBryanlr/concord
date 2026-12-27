@@ -285,7 +285,7 @@
 <body>
 
 <!-- ============ ÍCONES (Lucide, licença ISC) ============ -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<svg id="icons" width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
   <symbol id="i-mic-off" viewBox="0 0 24 24"><line x1="2" x2="22" y1="2" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" x2="12" y1="19" y2="22"/></symbol>
@@ -316,6 +316,7 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-pip" viewBox="0 0 24 24"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
 </svg>
 
@@ -417,6 +418,9 @@
     </button>
     <button id="shareBtn" class="ctl" title="Compartilhar tela">
       <span class="round"><svg class="i"><use href="#i-monitor-up"/></svg></span><span class="lbl">Compartilhar</span>
+    </button>
+    <button id="floatBtn" class="ctl hidden" title="Botão de microfone flutuante, por cima de outros apps (B)">
+      <span class="round"><svg class="i"><use href="#i-pip"/></svg></span><span class="lbl">Flutuante</span>
     </button>
     <button id="chatBtn" class="ctl" title="Chat (C)">
       <span class="round"><svg class="i"><use href="#i-chat"/></svg><b id="unread" class="count hidden"></b></span><span class="lbl">Chat</span>
@@ -922,6 +926,58 @@
     send({ type: 'mic', on: micOn });
     play(micOn ? 'unmute' : 'mute');
     if (NATIVE) NATIVE.micChanged(micOn);
+    renderFloat();
+  }
+
+  // ---------------- Microfone flutuante (computador) ----------------
+  // Janelinha que fica por cima dos outros apps e abas, só com o botão do microfone (Chrome e Edge).
+  // No app Android, quem faz isso é a bolha nativa (MicBubble.java).
+  const FLOAT_CSS = `
+    html, body { margin: 0; height: 100%; background: #120e17; color: #f5f0f9; color-scheme: dark;
+      font: 500 13px "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+    body { display: grid; place-items: center; }
+    button { display: grid; justify-items: center; gap: 8px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+    .round { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: #2d2338; transition: background .15s, transform .12s; }
+    button:hover .round { background: #3a2e48; }
+    button:active .round { transform: scale(.94); }
+    button.off .round { background: #ff4d6d; }
+    .i { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .lbl { color: #a597b4; }`;
+  let floatWin = null;
+  if (!NATIVE && !IS_MOBILE && 'documentPictureInPicture' in window) {
+    $('floatBtn').classList.remove('hidden');
+    // Em versões do Chrome que abrem a janelinha sozinhas ao trocar de aba
+    try { navigator.mediaSession.setActionHandler('enterpictureinpicture', openFloat); } catch {}
+  }
+  $('floatBtn').onclick = () => (floatWin ? floatWin.close() : openFloat());
+
+  async function openFloat() {
+    if (floatWin || !micStream) return;
+    let win;
+    try { win = await documentPictureInPicture.requestWindow({ width: 180, height: 170 }); }
+    catch { return toast('Não consegui abrir o botão flutuante', 'alert', 'warn'); }
+    floatWin = win;
+    const d = win.document;
+    d.title = 'Concord';
+    const style = d.createElement('style'); style.textContent = FLOAT_CSS; d.head.append(style);
+    d.body.append($('icons').cloneNode(true));
+    const b = d.createElement('button');
+    b.innerHTML = '<span class="round"><svg class="i"><use href="#i-mic"/></svg></span><span class="lbl"></span>';
+    b.onclick = toggleMic;
+    d.body.append(b);
+    d.addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey) toggleMic(); });
+    win.addEventListener('pagehide', () => { if (floatWin === win) floatWin = null; $('floatBtn').classList.remove('on'); });
+    $('floatBtn').classList.add('on');
+    renderFloat();
+  }
+
+  function renderFloat() {
+    if (!floatWin) return;
+    const b = floatWin.document.querySelector('button');
+    b.classList.toggle('off', !micOn);
+    useIcon(b, micOn ? 'mic' : 'mic-off');
+    b.querySelector('.lbl').textContent = micOn ? 'Microfone' : 'Mutado';
+    b.title = (micOn ? 'Mutar' : 'Desmutar') + ' (M)';
   }
 
   // ---------------- Compartilhar tela ----------------
@@ -1132,6 +1188,7 @@
     if ($('call').classList.contains('hidden') || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === 'm') toggleMic();
+    else if (k === 'b' && !$('floatBtn').classList.contains('hidden')) floatWin ? floatWin.close() : openFloat();
     else if (k === 'f' && !$('screenWrap').classList.contains('hidden')) toggleFullscreen();
     else if (k === 'c') { e.preventDefault(); openChat($('chat').classList.contains('hidden')); }
     else if (k === 'escape') goBack();
@@ -1170,6 +1227,7 @@
     send({ type: 'bye' });
     play('leave');
     if (NATIVE) NATIVE.callEnded();
+    if (floatWin) floatWin.close();
     setTimeout(() => {
       if (screenStream) screenStream.getTracks().forEach(t => t.stop());
       if (micStream) micStream.getTracks().forEach(t => t.stop());
