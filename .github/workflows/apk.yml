@@ -1,0 +1,65 @@
+# Gera o APK e publica numa release sempre que o app Android muda na main.
+# O link "Baixar o app" do site aponta para a release mais recente, então já pega o APK novo.
+#
+# O APK precisa ser assinado com a mesma chave do app instalado, senão o celular não aceita a atualização.
+# Essa chave fica no segredo ANDROID_KEYSTORE_BASE64 (o arquivo ~/.android/debug.keystore em base64),
+# nunca no repositório.
+name: APK
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK 35
+        run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+
+      - name: Chave de assinatura
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::error::Falta o segredo ANDROID_KEYSTORE_BASE64 (o debug.keystore em base64). Sem ele o APK não atualiza o app instalado."
+            exit 1
+          fi
+          mkdir -p ~/.android
+          echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
+
+      - name: Gerar APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.${{ github.run_number }}
+        run: |
+          # versionCode precisa subir a cada release; a versão 1.0 instalada usa 1
+          export VERSION_CODE=$((VERSION_CODE + 1))
+          bash android/build.sh
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v1.${{ github.run_number }}
+        run: |
+          gh release create "$TAG" build/concord.apk \
+            --title "Concord ${TAG#v}" \
+            --notes "$(git log -1 --format=%s)" \
+            --target "$GITHUB_SHA" \
+            --latest
