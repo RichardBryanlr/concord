@@ -2,10 +2,12 @@ package br.concord;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.ClipDescription;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Insets;
@@ -14,6 +16,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
@@ -54,7 +57,8 @@ public class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullscreenDone;
     private PermissionRequest micRequest;
     private ValueCallback<Uri[]> fileCallback;
-    private boolean inCall, failed;
+    private MicBubble bubble;
+    private boolean inCall, failed, micOn = true;
 
     /** Executa uma função de window.concord na página. Devolve false se o app não está aberto. */
     static boolean run(String fn) {
@@ -71,6 +75,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         current = this;
+        bubble = new MicBubble(this, () -> run("toggleMic"));
 
         web = new KeyboardImageWebView(this);
         web.setBackgroundColor(getColor(R.color.bg));
@@ -101,9 +106,23 @@ public class MainActivity extends Activity {
         web.loadUrl(URL);
     }
 
+    // Fora do app durante a chamada, a bolha de mutar aparece por cima dos outros apps
+    @Override
+    protected void onStart() {
+        super.onStart();
+        bubble.hide();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (inCall) bubble.show(micOn);
+    }
+
     @Override
     protected void onDestroy() {
         CallService.hide(this);
+        bubble.hide();
         if (current == this) current = null;
         if (web != null) web.destroy();
         super.onDestroy();
@@ -218,20 +237,25 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface
-        public void callStarted(boolean micOn) {
+        public void callStarted(boolean on) {
             main.post(() -> {
                 inCall = true;
+                micOn = on;
                 try {
                     CallService.show(MainActivity.this, micOn);
                 } catch (RuntimeException ignored) { // Android recusou iniciar com o app em segundo plano
                 }
+                offerBubble();
             });
         }
 
         @JavascriptInterface
-        public void micChanged(boolean micOn) {
+        public void micChanged(boolean on) {
             main.post(() -> {
-                if (inCall) CallService.update(MainActivity.this, micOn);
+                micOn = on;
+                if (!inCall) return;
+                CallService.update(MainActivity.this, micOn);
+                bubble.update(micOn);
             });
         }
 
@@ -244,6 +268,27 @@ public class MainActivity extends Activity {
     private void endCall() {
         inCall = false;
         CallService.hide(this);
+        bubble.hide();
+    }
+
+    /** Na primeira chamada, explica a bolha e leva à permissão de sobrepor a outros apps. Pergunta uma vez só. */
+    private void offerBubble() {
+        if (MicBubble.allowed(this) || isFinishing()) return;
+        SharedPreferences prefs = getSharedPreferences("bubble", MODE_PRIVATE);
+        if (prefs.getBoolean("asked", false)) return;
+        prefs.edit().putBoolean("asked", true).apply();
+        new AlertDialog.Builder(this)
+                .setTitle("Mutar de qualquer tela")
+                .setMessage("Durante a chamada, o Concord pode mostrar um botão flutuante de microfone por cima dos outros apps. "
+                        + "Para isso, permita que ele apareça sobre outros apps.")
+                .setPositiveButton("Permitir", (d, w) -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+                    } catch (ActivityNotFoundException ignored) {
+                    }
+                })
+                .setNegativeButton("Agora não", null)
+                .show();
     }
 
     private class Client extends WebViewClient {
