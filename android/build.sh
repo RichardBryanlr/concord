@@ -11,7 +11,12 @@ OUT=../build
 rm -rf "$OUT" && mkdir -p "$OUT/gen" "$OUT/classes"
 
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
-"$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml --java "$OUT/gen" -o "$OUT/base.apk" "$OUT/res.zip"
+# VERSION_CODE e VERSION_NAME (opcionais) trocam a versão do manifesto; o GitHub usa para cada release
+VERSION=()
+[ -n "${VERSION_CODE:-}" ] && VERSION+=(--version-code "$VERSION_CODE")
+[ -n "${VERSION_NAME:-}" ] && VERSION+=(--version-name "$VERSION_NAME")
+[ ${#VERSION[@]} -gt 0 ] && VERSION+=(--replace-version)
+"$BT/aapt2" link -I "$JAR" --manifest AndroidManifest.xml --java "$OUT/gen" -o "$OUT/base.apk" "${VERSION[@]}" "$OUT/res.zip"
 javac -Xlint:-options -encoding UTF-8 --release 17 -cp "$JAR" -d "$OUT/classes" $(find src "$OUT/gen" -name '*.java')
 java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$JAR" --output "$OUT" $(find "$OUT/classes" -name '*.class')
 (cd "$OUT" && jar uf base.apk classes.dex)
