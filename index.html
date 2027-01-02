@@ -678,6 +678,23 @@
     });
   }
 
+  // A ligação com o servidor que apresenta as pessoas pode morrer sem aviso (celular em segundo plano,
+  // troca de rede). A chamada em andamento continua, mas quem sai e entra de novo não acha mais esta pessoa
+  // e fica sozinho, como se fosse outra sala. Reabrir essa ligação com o mesmo lugar é rápido e não derruba
+  // a chamada; se o lugar tiver sido ocupado por outro, a pessoa passa para o próximo e liga para todos.
+  function refreshSignaling() {
+    const me = peer;
+    if (!me || me.destroyed || me.disconnected || !me.open) return;
+    me.disconnect();
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => { if (peer === me && !me.destroyed && me.disconnected) me.reconnect(); }, 300);
+  }
+  // Só renova quando nada está no meio de uma negociação, para não cortar uma conexão nascendo
+  function refreshIfIdle() {
+    if ([...peers.values()].some(p => !p.ready || (p.voice && !p.voice.open))) return;
+    refreshSignaling();
+  }
+
   function dial(n) {
     if (!peer || !peer.open || n === slot || peers.has(n)) return;
     const conn = peer.connect(idOf(n), { reliable: true, metadata: { sid } });
@@ -707,6 +724,7 @@
       case 'chat-ack': markDelivered(p, msg.id); break;
       case 'mic': p.mic = !!msg.on; renderPerson(p); break;
       case 'screen-off': closeScreen(p); break;
+      case 'voice-redo': if (slot < p.slot && Date.now() - p.voiceAt > 5000) redoVoice(p); break;
       case 'bye': drop(p, false, true); break;
     }
   }
@@ -719,6 +737,8 @@
     p.sid = msg.sid;
     p.mic = !!msg.mic;
     lost.delete(p.slot);
+    // Voltou com um lugar novo antes de a conexão antiga cair: tira a antiga sem aviso
+    for (const q of [...peers.values()]) if (q !== p && q.ready && q.uid === p.uid) drop(q, true, true);
     if (!connectedAt) { connectedAt = Date.now(); requestWakeLock(); }
     addPerson(p);
     updateRoom();
@@ -740,7 +760,11 @@
     if (!p.ready) return;
     p.tile.remove(); p.mini.remove();
     if (!quiet) { toast(p.name + ' saiu da chamada', 'info'); play('leave'); }
-    if (!people().length) { connectedAt = null; releaseWakeLock(); }
+    if (!people().length) {
+      connectedAt = null; releaseWakeLock();
+      // Ficou sozinho: garante que quem voltar consiga achar esta pessoa
+      setTimeout(() => { if (!people().length) refreshIfIdle(); }, 1000);
+    }
     updateRoom();
   }
 
@@ -749,12 +773,41 @@
 
   function setupVoice(p, call) {
     const old = p.voice;
-    p.voice = call; p.voiceAt = Date.now(); p.badSince = null;
+    p.voice = call; p.voiceAt = Date.now(); p.badSince = null; p.rxPackets = undefined;
     if (old) try { old.close(); } catch {}
     if (!call) return;
     call.on('stream', (stream) => { if (p.voice === call) setVoiceStream(p, stream); });
     call.on('close', () => { if (p.voice === call) { p.voice = null; setVoiceStream(p, null); } });
     call.on('error', () => { if (p.voice === call) p.voice = null; });
+  }
+
+  // Às vezes o áudio de um lado para de chegar, mesmo com a chamada "conectada".
+  // Quem deixou de ouvir percebe (nenhum pacote de som chegando) e a voz é refeita sem ninguém sair.
+  function checkHearing(p, now) {
+    const call = p.voice, pc = call && call.peerConnection;
+    if (!pc || !call.open || now - p.voiceAt < 10000) return;
+    if (!p.mic) { p.rxAt = now; return; } // mutado pode mandar pouco ou nada
+    pc.getStats().then((stats) => {
+      if (peers.get(p.slot) !== p || p.voice !== call) return;
+      let got = 0;
+      stats.forEach(s => { if (s.type === 'inbound-rtp' && s.kind === 'audio') got += s.packetsReceived || 0; });
+      if (got !== p.rxPackets) { p.rxPackets = got; p.rxAt = now; return; }
+      if (now - p.rxAt > 8000 && now - (p.fixAt || 0) > 20000) {
+        p.fixAt = now;
+        if (slot < p.slot) redoVoice(p);
+        else { refreshSignaling(); whenOnline(() => sendTo(p, { type: 'voice-redo' })); }
+      }
+    }).catch(() => {});
+  }
+
+  // Renova a ligação com o servidor antes, porque é por ele que a nova voz é combinada
+  function redoVoice(p) {
+    refreshSignaling();
+    whenOnline(() => { if (peers.get(p.slot) === p) callVoice(p); });
+  }
+  function whenOnline(fn, tries = 0) {
+    if (peer && peer.open && !peer.destroyed) return fn();
+    if (tries < 20) setTimeout(() => whenOnline(fn, tries + 1), 500);
   }
 
   // ---------------- Pessoas na tela ----------------
@@ -802,10 +855,14 @@
   // ---------------- Vigia da conexão ----------------
   // Reconecta sozinho se a internet oscilar ou se o áudio cair.
   setInterval(() => {
-    if (!peer || peer.destroyed || !peer.open) return;
+    if (!peer || peer.destroyed) return;
     const now = Date.now();
+    // Se a tentativa de voltar ao servidor se perdeu, tenta de novo
+    if (peer.disconnected) { if (now - (peer.retriedAt || 0) > 10000) { peer.retriedAt = now; try { peer.reconnect(); } catch {} } return; }
+    if (!peer.open) return;
     for (const p of [...peers.values()]) {
       if (!p.conn.open) { if (now - p.at > 12000) drop(p); continue; }
+      if (p.ready) checkHearing(p, now);
       if (!p.ready || slot > p.slot) continue;
       const pc = p.voice && p.voice.peerConnection, st = pc ? pc.iceConnectionState : '';
       p.badSince = st === 'disconnected' ? p.badSince || now : null;
@@ -816,8 +873,18 @@
       else if (slot > n) dial(n);
     }
   }, 4000);
-  // Procura quem ficou de fora; só liga para lugares menores, para os dois não ligarem juntos
-  setInterval(() => { for (let n = 0; n < slot; n++) dial(n); }, 15000);
+  // Procura quem ficou de fora; só liga para lugares menores, para os dois não ligarem juntos.
+  // Sozinho, procura mais vezes e renova a ligação com o servidor de tempos em tempos.
+  let lookTick = 0;
+  setInterval(() => {
+    const alone = !people().length;
+    if (!alone && ++lookTick % 3) return;
+    for (let n = 0; n < slot; n++) dial(n);
+    if (alone && ++lookTick % 4 === 0) refreshIfIdle();
+  }, 5000);
+  // Ao voltar para o app ou a internet voltar, a ligação com o servidor pode estar morta sem saber
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshIfIdle(); });
+  window.addEventListener('online', () => setTimeout(refreshIfIdle, 1000));
 
   // Se o microfone cair (fone desconectado, troca de aparelho), pega de novo e troca na chamada
   function watchMic() { micStream.getAudioTracks().forEach(t => t.addEventListener('ended', reacquireMic)); }
